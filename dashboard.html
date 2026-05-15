@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — FireStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f0f0f;--paper:#fafaf8;--soft:#f3f3ef;--line:#e4e4df;
+  --muted:#888882;--dim:#c2c2bb;--w:#fff;
+  --green:#1a7a4a;--gl:#e8f5ee;
+  --m1:#cc0000;--m1l:#ffe6e6;
+  --m2:#990000;--m2l:#ffd6d6;
+  --red:#b91c1c;--rl:#fee2e2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Geist',sans-serif;background:var(--soft);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:90;height:56px;background:rgba(250,250,248,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;}
+.logo{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);}
+.logo-mark{width:28px;height:28px;background:var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-links{display:flex;align-items:center;gap:2px;}
+.nav-link{padding:5px 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:all .15s;}
+.nav-link:hover,.nav-link.active{color:var(--ink);background:var(--soft);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-avatar{width:30px;height:30px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.nav-name{font-size:13px;font-weight:600;color:var(--muted);}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;border:none;transition:all .15s;}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ink);}
+.btn-solid{background:var(--ink);color:#fff;}
+.btn-solid:hover{background:#2c2c2c;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+
+/* LAYOUT */
+.layout{display:flex;padding-top:56px;min-height:100vh;}
+.sidebar{width:220px;background:var(--w);border-right:1px solid var(--line);padding:20px 0;position:fixed;top:56px;left:0;height:calc(100vh - 56px);display:flex;flex-direction:column;overflow-y:auto;}
+.sb-section{padding:0 10px;}
+.sb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);padding:0 8px;margin:16px 0 6px;display:block;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;border:none;background:none;width:100%;font-family:'Geist',sans-serif;text-align:left;}
+.sb-item svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.sb-item:hover{color:var(--ink);background:var(--soft);}
+.sb-item.active{color:var(--ink);background:var(--soft);font-weight:600;}
+.sb-footer{margin-top:auto;padding:16px;border-top:1px solid var(--line);}
+.sb-user{display:flex;align-items:center;gap:10px;}
+.sb-avatar{width:32px;height:32px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.sb-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-plan{font-size:11px;color:var(--muted);}
+.main{margin-left:220px;flex:1;padding:28px;}
+.ds{display:none;}.ds.active{display:block;}
+.ds-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.ds-title{font-size:20px;font-weight:700;}
+.ds-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+
+/* STORAGE METER */
+.user-storage-card{background:var(--w);border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin-bottom:20px;}
+.usc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.usc-title{font-size:14px;font-weight:700;}
+.usc-pct{font-family:'Instrument Serif',serif;font-size:32px;color:var(--ink);}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.bar-label strong{color:var(--ink);}
+.seg-bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;display:flex;gap:2px;margin-bottom:10px;}
+.seg{height:100%;border-radius:99px;transition:width .6s ease;min-width:0;}
+.legend{display:flex;gap:16px;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* BUCKET CARDS */
+.bucket-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.bucket-card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+.bc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.bc-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.bc-pct{font-size:13px;font-weight:600;color:var(--muted);}
+.bc-desc{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.bar-track{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s ease;}
+.bc-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:5px;}
+.online-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+.stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;}
+.stat-val{font-family:'Instrument Serif',serif;font-size:28px;line-height:1;}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:5px;}
+
+/* TABLE */
+.table-card{background:var(--w);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+.table-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.table-title{font-size:14px;font-weight:600;}
+.search-inp{padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;font-family:'Geist',sans-serif;outline:none;transition:border-color .15s;width:200px;}
+.search-inp:focus{border-color:var(--ink);}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:10px 20px;text-align:left;border-bottom:1px solid var(--line);}
+td{padding:12px 20px;font-size:13px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--soft);}
+.td-file{display:flex;align-items:center;gap:10px;}
+.td-icon{width:32px;height:32px;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.td-name{font-weight:500;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.td-meta{font-size:11px;color:var(--muted);}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;}
+.chip-m1{background:var(--m1l);color:var(--m1);}
+.chip-m2{background:var(--m2l);color:var(--m2);}
+.chip-gray{background:var(--soft);color:var(--muted);}
+.ic-btn{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--line);background:var(--w);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s;}
+.ic-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ic-btn:hover{color:var(--ink);border-color:var(--ink);}
+.ic-btn.del:hover{color:var(--red);border-color:var(--red);background:var(--rl);}
+.actions-cell{display:flex;gap:5px;}
+
+/* UPLOAD */
+.upload-zone{background:var(--w);border:2px dashed var(--line);border-radius:16px;padding:56px 32px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:20px;}
+.upload-zone:hover,.upload-zone.over{border-color:var(--ink);background:var(--soft);}
+.uz-icon{width:56px;height:56px;background:var(--soft);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+.uz-icon svg{width:24px;height:24px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.uz-title{font-size:16px;font-weight:600;margin-bottom:6px;}
+.uz-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.uz-hint{font-size:12px;color:var(--dim);margin-top:14px;}
+.provider-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.pi-box{background:var(--w);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:10px;}
+.pi-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.pi-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.pi-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* PROGRESS */
+.progress-card{background:var(--w);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.pc-icon{width:34px;height:34px;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.pc-body{flex:1;min-width:0;}
+.pc-name{font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pc-route{font-size:11px;margin-bottom:6px;}
+.pc-bar{height:4px;background:var(--soft);border-radius:99px;overflow:hidden;}
+.pc-fill{height:100%;border-radius:99px;transition:width .2s;}
+.pc-status{font-size:11px;margin-top:4px;color:var(--muted);}
+.pc-pct{font-size:12px;color:var(--muted);min-width:40px;text-align:right;}
+
+/* MISC */
+.empty{text-align:center;padding:52px 20px;color:var(--dim);}
+.empty-icon{font-size:36px;margin-bottom:12px;}
+.empty-text{font-size:14px;}
+#auth-gate{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);text-align:center;padding:40px;}
+.ag-box h2{font-family:'Instrument Serif',serif;font-size:32px;margin-bottom:10px;}
+.ag-box p{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.show{display:flex;}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(0,0,0,.14);animation:mIn .2s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-head{padding:24px 24px 0;}
+.modal-title{font-family:'Instrument Serif',serif;font-size:24px;margin-bottom:3px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.modal-body{padding:0 24px 24px;}
+.link-row{display:flex;gap:8px;margin-bottom:14px;}
+.link-val{flex:1;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:11px;font-family:monospace;color:var(--muted);background:var(--soft);outline:none;}
+.copy-btn{padding:9px 14px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;transition:background .15s;white-space:nowrap;}
+.copy-btn:hover{background:#333;}
+.copy-btn.ok{background:var(--green);}
+.exp-row{display:flex;gap:6px;margin-bottom:16px;}
+.exp-btn{flex:1;padding:7px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-size:12px;color:var(--muted);cursor:pointer;font-family:'Geist',sans-serif;transition:all .15s;}
+.exp-btn.on{border-color:var(--ink);color:var(--ink);font-weight:600;}
+.modal-btns{display:flex;gap:8px;}
+.modal-btns button{flex:1;padding:10px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Geist',sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--muted);transition:all .15s;}
+.modal-btns button.primary{background:var(--ink);border-color:var(--ink);color:#fff;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;pointer-events:none;z-index:300;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+input[type=file]{display:none;}
+
+/* ── AUTH LOADING SCREEN — prevents flicker ── */
+#auth-loading{
+  position:fixed;inset:0;background:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+  z-index:999;transition:opacity .3s;
+}
+#auth-loading .spinner{
+  width:32px;height:32px;
+  border:3px solid var(--line);
+  border-top-color:var(--ink);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+#auth-loading.hide{opacity:0;pointer-events:none;}
+
+@media(max-width:720px){.sidebar{display:none;}.main{margin-left:0;}.stat-row,.bucket-row,.provider-info{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- AUTH LOADING SCREEN — hides flicker while Firebase checks auth -->
+<div id="auth-loading"><div class="spinner"></div></div>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+    FireStore
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="dashboard.html" class="nav-link active">Dashboard</a>
+    <a href="about.html" class="nav-link">About</a>
+    <a href="contact.html" class="nav-link">Contact</a>
+  </div>
+  <div class="nav-right" id="nav-user-area" style="display:none;">
+    <div class="nav-avatar" id="nav-av">?</div>
+    <span class="nav-name" id="nav-nm"></span>
+    <button class="btn btn-outline btn-sm" onclick="doLogout()">Sign out</button>
+  </div>
+</nav>
+
+<!-- AUTH GATE — hidden by default, shown by JS after auth check -->
+<div id="auth-gate" style="display:none;">
+  <div class="ag-box">
+    <div style="font-size:48px;margin-bottom:16px;">☁️</div>
+    <h2>Sign in to continue</h2>
+    <p>You need a FireStore account to upload and manage your files.</p>
+    <a href="index.html" class="btn btn-solid">Go to homepage →</a>
+  </div>
+</div>
+
+<!-- DASHBOARD — hidden by default, shown by JS after auth check -->
+<div id="dashboard" style="display:none;">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-section">
+        <span class="sb-label">My Storage</span>
+        <button class="sb-item active" onclick="switchTab('files',this)">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>My Files
+        </button>
+        <button class="sb-item" onclick="switchTab('upload',this)">
+          <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>Upload
+        </button>
+        <button class="sb-item" onclick="switchTab('shares',this)">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Shared Links
+        </button>
+      </div>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="sb-avatar" id="sb-av">?</div>
+          <div><div class="sb-name" id="sb-name">—</div><div class="sb-plan">Free · 1 GB limit</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+
+      <!-- MY FILES -->
+      <div class="ds active" id="ds-files">
+        <div class="ds-header">
+          <div><div class="ds-title">My Files</div><div class="ds-sub">Your 1 GB free storage on MEGA</div></div>
+          <button class="btn btn-solid btn-sm" onclick="switchTab('upload',null)">+ Upload</button>
+        </div>
+
+        <!-- 1 GB USER METER -->
+        <div class="user-storage-card">
+          <div class="usc-top">
+            <div>
+              <div class="usc-title">Your storage — 1 GB limit</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">Auto-split across 2 MEGA accounts</div>
+            </div>
+            <div class="usc-pct" id="u-pct">0%</div>
+          </div>
+          <div class="bar-label">
+            <span><strong id="u-used">0 MB</strong> used</span>
+            <span id="u-free">1 GB free</span>
+          </div>
+          <div class="seg-bar">
+            <div class="seg" id="seg-m1" style="background:var(--m1);width:0%"></div>
+            <div class="seg" id="seg-m2" style="background:var(--m2);width:0%"></div>
+          </div>
+          <div class="legend">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--m1)"></div>Storage Pool 1</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--m2)"></div>Storage Pool 2</div>
+          </div>
+        </div>
+
+        <!-- PER ACCOUNT BARS -->
+        <div class="bucket-row">
+          <div class="bucket-card">
+            <div class="bc-top">
+              <div class="bc-name"><div class="online-dot"></div>☁ Storage Pool 1</div>
+              <div class="bc-pct" id="u-m1-pct">0%</div>
+            </div>
+            <div class="bc-desc">Your files · first 500 MB</div>
+            <div class="bar-track"><div class="bar-fill" id="u-m1-bar" style="background:var(--m1);width:0%"></div></div>
+            <div class="bc-nums"><span id="u-m1-used">0 MB</span><span>500 MB quota</span></div>
+          </div>
+          <div class="bucket-card">
+            <div class="bc-top">
+              <div class="bc-name"><div class="online-dot"></div>☁ Storage Pool 2</div>
+              <div class="bc-pct" id="u-m2-pct">0%</div>
+            </div>
+            <div class="bc-desc">Your files · next 500 MB</div>
+            <div class="bar-track"><div class="bar-fill" id="u-m2-bar" style="background:var(--m2);width:0%"></div></div>
+            <div class="bc-nums"><span id="u-m2-used">0 MB</span><span>500 MB quota</span></div>
+          </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stat-row">
+          <div class="stat-card"><div class="stat-label">Total files</div><div class="stat-val" id="u-total">0</div><div class="stat-sub">uploaded by you</div></div>
+          <div class="stat-card"><div class="stat-label">Shared links</div><div class="stat-val" id="u-shared">0</div><div class="stat-sub">active</div></div>
+          <div class="stat-card"><div class="stat-label">Space left</div><div class="stat-val" id="u-left">1 GB</div><div class="stat-sub">of your 1 GB</div></div>
+        </div>
+
+        <!-- FILE TABLE -->
+        <div class="table-card">
+          <div class="table-head">
+            <div class="table-title">Files</div>
+            <input class="search-inp" placeholder="Search files…" oninput="filterFiles(this.value)">
+          </div>
+          <div id="file-empty" class="empty"><div class="empty-icon">📂</div><div class="empty-text">No files yet — upload your first file!</div></div>
+          <table id="file-table" style="display:none">
+            <thead><tr><th>File</th><th>Size</th><th>Storage</th><th>Uploaded</th><th>Status</th><th></th></tr></thead>
+            <tbody id="file-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- UPLOAD -->
+      <div class="ds" id="ds-upload">
+        <div class="ds-header"><div><div class="ds-title">Upload Files</div><div class="ds-sub">Secure upload to cloud storage — end-to-end encrypted</div></div></div>
+        <div class="provider-info">
+          <div class="pi-box">
+            <div class="pi-dot" style="background:var(--m1)"></div>
+            <div><div class="pi-title">☁ Storage Pool 1 — 20 GB</div><div class="pi-desc">First 500 MB of your quota is stored here. Switches automatically when full.</div></div>
+          </div>
+          <div class="pi-box">
+            <div class="pi-dot" style="background:var(--m2)"></div>
+            <div><div class="pi-title">☁ Storage Pool 2 — 20 GB</div><div class="pi-desc">Next 500 MB of your quota is stored here. Combined = your full 1 GB.</div></div>
+          </div>
+        </div>
+        <div class="upload-zone" id="drop-zone"
+          onclick="document.getElementById('file-input').click()"
+          ondragover="dzOver(event)" ondragleave="dzLeave()" ondrop="dzDrop(event)">
+          <div class="uz-icon"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+          <div class="uz-title">Drop files here to upload</div>
+          <div class="uz-sub">Any file type · 1 GB total limit per account</div>
+          <button class="btn btn-solid" onclick="event.stopPropagation();document.getElementById('file-input').click()">Choose files</button>
+          <div class="uz-hint">Automatically distributed across 2 cloud storage pools · 40 GB total platform storage</div>
+        </div>
+        <input type="file" id="file-input" multiple>
+        <div id="progress-area"></div>
+      </div>
+
+      <!-- SHARES -->
+      <div class="ds" id="ds-shares">
+        <div class="ds-header"><div><div class="ds-title">Shared Links</div><div class="ds-sub">Download links you have generated</div></div></div>
+        <div class="table-card">
+          <table id="shares-table" style="display:none;">
+            <thead><tr><th>File</th><th>Link</th><th>Expires</th><th>Created</th><th></th></tr></thead>
+            <tbody id="shares-tbody"></tbody>
+          </table>
+          <div class="empty" id="shares-empty" style="display:block;">
+            <div class="empty-icon">🔗</div>
+            <div class="empty-text">No shared links yet</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="overlay" id="mo-share" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Share file</div>
+      <div class="modal-sub" id="share-sub">filename.ext</div>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">MEGA share link (end-to-end encrypted)</div>
+      <div class="link-row">
+        <input class="link-val" id="share-link" readonly>
+        <button class="copy-btn" id="cp-btn" onclick="copyLink()">Copy</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Expires in</div>
+      <div class="exp-row">
+        <button class="exp-btn" onclick="setExp(this)">1 hour</button>
+        <button class="exp-btn on" onclick="setExp(this)">24 hours</button>
+        <button class="exp-btn" onclick="setExp(this)">7 days</button>
+        <button class="exp-btn" onclick="setExp(this)">Never</button>
+      </div>
+      <div class="modal-btns">
+        <button onclick="closeModal()">Cancel</button>
+        <button class="primary" onclick="confirmShare()">Create link</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     MEGAJS loaded from CDN — works directly in browser
+     No proxy, no server, no Node.js needed
+══════════════════════════════════════════════════ -->
+<script type="module">
+
+// ── MEGAJS from CDN (browser-compatible ES module) ──
+import { Storage as MegaStorage } from 'https://unpkg.com/megajs@1.3.10/dist/main.browser-es.mjs';
+
+// ── Firebase ──
+import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signOut }
+                           from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import {
+  getFirestore, collection, doc, setDoc, getDocs,
+  deleteDoc, query, where, orderBy, updateDoc,
+  increment, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ════════════════════════════════════════════════════
+// 🔴 FIREBASE CONFIG — Auth + Firestore only
+// Firebase Console → Project Settings → Web App → SDK
+// ════════════════════════════════════════════════════
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDSGabvva0oS-GMoWDd1kw2-vF0ut0ilqA",
+    authDomain: "free-cloud-d4e14.firebaseapp.com",
+    projectId: "free-cloud-d4e14",
+    storageBucket: "free-cloud-d4e14.firebasestorage.app",
+    messagingSenderId: "584173292385",
+    appId: "1:584173292385:web:b5376eeb740e5781d7d320"
+  };
+
+
+// ════════════════════════════════════════════════════
+// 🔴 MEGA ACCOUNT 1 — 20 GB free
+// Create a dedicated MEGA account at mega.nz
+// Use a separate email just for FireStore (not personal)
+// ════════════════════════════════════════════════════
+const MEGA_EMAIL_1    = "bhandekarlalit1@gmail.com";
+const MEGA_PASSWORD_1 = "Lalit@009";
+
+// ════════════════════════════════════════════════════
+// 🔴 MEGA ACCOUNT 2 — 20 GB free
+// Create a second dedicated MEGA account at mega.nz
+// ════════════════════════════════════════════════════
+const MEGA_EMAIL_2    = "bhandekarlalit1@gmail.com";
+const MEGA_PASSWORD_2 = "Lalit@009";
+
+// ════════════════════════════════════════════════════
+// LIMITS — each user gets 1 GB total
+// split: first 500 MB → Account 1, next 500 MB → Account 2
+// ════════════════════════════════════════════════════
+const GB      = 1024 ** 3;
+const MB      = 1024 ** 2;
+const USER_CAP= GB;        // 1 GB per user
+const M1_CAP  = 500 * MB;  // Account 1 user quota
+const M2_CAP  = 500 * MB;  // Account 2 user quota
+
+// ── Firebase init ──
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── Storage instances (lazy login) ──
+let megaStorage1 = null;
+let megaStorage2 = null;
+
+async function getMega(acct) {
+  if (acct === 'm1') {
+    if (!megaStorage1) {
+      toast('🔗 Connecting to Storage Pool 1…');
+      megaStorage1 = await new MegaStorage({
+        email:    MEGA_EMAIL_1,
+        password: MEGA_PASSWORD_1,
+        userAgent: null
+      }).ready;
+    }
+    return megaStorage1;
+  } else {
+    if (!megaStorage2) {
+      toast('🔗 Connecting to Storage Pool 2…');
+      megaStorage2 = await new MegaStorage({
+        email:    MEGA_EMAIL_2,
+        password: MEGA_PASSWORD_2,
+        userAgent: null
+      }).ready;
+    }
+    return megaStorage2;
+  }
+}
+
+// ── State ──
+let currentUser = null;
+let userFiles   = [];
+let userShares  = [];
+let shareTarget = null;
+
+// ── Routing ──
+const getMegaAcct  = bytesToAdd => {
+  const m1Used = userFiles.filter(f=>f.megaAccount==='m1').reduce((a,f)=>a+(f.size||0),0);
+  return (m1Used + bytesToAdd <= M1_CAP) ? 'm1' : 'm2';
+};
+const acctLabel = a => a==='m1' ? '☁ Storage Pool 1' : '☁ Storage Pool 2';
+const acctChip  = a => a==='m1' ? 'chip-m1' : 'chip-m2';
+const acctColor = a => a==='m1' ? '#cc0000'  : '#990000';
+
+// ── Helpers ──
+function fmtB(b){
+  if(!b)return '0 B';
+  if(b<1024)return b+' B';
+  if(b<MB)return(b/1024).toFixed(1)+' KB';
+  if(b<GB)return(b/MB).toFixed(1)+' MB';
+  return(b/GB).toFixed(2)+' GB';
+}
+function fileEmoji(ext){
+  const m={jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',webp:'🖼️',svg:'🎨',mp4:'🎬',mov:'🎬',avi:'🎬',mkv:'🎬',mp3:'🎵',wav:'🎵',pdf:'📋',doc:'📝',docx:'📝',txt:'📄',md:'📄',zip:'🗜️',rar:'🗜️',gz:'📦',tar:'📦',xls:'📊',xlsx:'📊',csv:'📊',js:'⚙️',ts:'⚙️',py:'🐍',html:'🌐',css:'🎨'};
+  return m[(ext||'').toLowerCase()]||'📄';
+}
+function timeAgo(ts){
+  if(!ts)return '—';
+  const d=ts.toDate?ts.toDate():new Date(ts);
+  const diff=Date.now()-d.getTime(),m=60000,h=3600000,dy=86400000;
+  if(diff<m)return 'just now';
+  if(diff<h)return Math.floor(diff/m)+'m ago';
+  if(diff<dy)return Math.floor(diff/h)+'h ago';
+  return Math.floor(diff/dy)+'d ago';
+}
+const randId=()=>Math.random().toString(36).slice(2,12);
+
+// ── AUTH ──
+onAuthStateChanged(auth, async user=>{
+  // Remove the loading screen
+  const loader = document.getElementById('auth-loading');
+  loader.classList.add('hide');
+  setTimeout(()=>loader.remove(), 350);
+
+  if(!user){
+    document.getElementById('auth-gate').style.display='flex';
+    document.getElementById('dashboard').style.display='none';
+    return;
+  }
+  currentUser=user;
+  document.getElementById('auth-gate').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  document.getElementById('nav-user-area').style.display='flex';
+  const init=(user.displayName||user.email).charAt(0).toUpperCase();
+  document.getElementById('nav-av').textContent=init;
+  document.getElementById('nav-nm').textContent=user.displayName||user.email.split('@')[0];
+  document.getElementById('sb-av').textContent=init;
+  document.getElementById('sb-name').textContent=user.displayName||user.email.split('@')[0];
+  await loadFiles();
+  await loadShares();
+});
+
+window.doLogout=async()=>{await signOut(auth);window.location.href='index.html';};
+
+// ── LOAD FILES ──
+async function loadFiles(){
+  try {
+    const snap = await getDocs(query(
+      collection(db,'files'),
+      where('uid','==',currentUser.uid)
+    ));
+    userFiles = snap.docs
+      .map(d=>({id:d.id,...d.data()}))
+      .sort((a,b)=>{
+        const ta = a.createdAt?.toDate?.()?.getTime?.() ?? 0;
+        const tb = b.createdAt?.toDate?.()?.getTime?.() ?? 0;
+        return tb - ta;
+      });
+    renderFiles();
+    updateStats();
+  } catch(err) {
+    console.error('loadFiles error:', err);
+  }
+}
+async function loadShares(){
+  try {
+    // Use simple query without orderBy to avoid needing a composite Firestore index
+    const snap = await getDocs(query(
+      collection(db,'shares'),
+      where('uid','==',currentUser.uid)
+    ));
+    userShares = snap.docs
+      .map(d=>({id:d.id,...d.data()}))
+      .sort((a,b)=>{
+        // Sort by createdAt descending in JS
+        const ta = a.createdAt?.toDate?.()?.getTime?.() ?? 0;
+        const tb = b.createdAt?.toDate?.()?.getTime?.() ?? 0;
+        return tb - ta;
+      });
+    renderShares();
+  } catch(err) {
+    console.error('loadShares error:', err);
+  }
+}
+
+// ── STATS ──
+function updateStats(){
+  const total=userFiles.reduce((a,f)=>a+(f.size||0),0);
+  const pct=Math.min(total/USER_CAP*100,100).toFixed(1);
+  document.getElementById('u-pct').textContent=pct+'%';
+  document.getElementById('u-used').textContent=fmtB(total);
+  document.getElementById('u-free').textContent=fmtB(Math.max(0,USER_CAP-total))+' free';
+
+  const m1B=userFiles.filter(f=>f.megaAccount==='m1').reduce((a,f)=>a+(f.size||0),0);
+  const m2B=userFiles.filter(f=>f.megaAccount==='m2').reduce((a,f)=>a+(f.size||0),0);
+
+  // Segmented overall bar
+  document.getElementById('seg-m1').style.width=Math.min(m1B/USER_CAP*100,100).toFixed(1)+'%';
+  document.getElementById('seg-m2').style.width=Math.min(m2B/USER_CAP*100,100).toFixed(1)+'%';
+
+  // Per-account bars
+  const m1p=Math.min(m1B/M1_CAP*100,100).toFixed(1);
+  const m2p=Math.min(m2B/M2_CAP*100,100).toFixed(1);
+  document.getElementById('u-m1-bar').style.width=m1p+'%';
+  document.getElementById('u-m1-pct').textContent=m1p+'%';
+  document.getElementById('u-m1-used').textContent=fmtB(m1B);
+  document.getElementById('u-m2-bar').style.width=m2p+'%';
+  document.getElementById('u-m2-pct').textContent=m2p+'%';
+  document.getElementById('u-m2-used').textContent=fmtB(m2B);
+
+  document.getElementById('u-total').textContent=userFiles.length;
+  document.getElementById('u-shared').textContent=userFiles.filter(f=>f.shared).length;
+  document.getElementById('u-left').textContent=fmtB(Math.max(0,USER_CAP-total));
+}
+
+// ── RENDER FILES ──
+function renderFiles(){
+  const tbody=document.getElementById('file-tbody'),empty=document.getElementById('file-empty'),table=document.getElementById('file-table');
+  if(!userFiles.length){empty.style.display='block';table.style.display='none';return;}
+  empty.style.display='none';table.style.display='table';
+  tbody.innerHTML=userFiles.map(f=>`
+    <tr>
+      <td><div class="td-file"><div class="td-icon">${fileEmoji(f.ext)}</div><div><div class="td-name">${f.name}</div><div class="td-meta">${timeAgo(f.createdAt)}</div></div></div></td>
+      <td>${fmtB(f.size)}</td>
+      <td><span class="chip ${acctChip(f.megaAccount)}">${acctLabel(f.megaAccount)}</span></td>
+      <td class="td-meta">${f.createdAt?.toDate?.()?.toLocaleDateString?.()??'—'}</td>
+      <td>${f.shared?'<span class="chip chip-gray">🔗 Shared</span>':'<span class="chip chip-gray">Private</span>'}</td>
+      <td><div class="actions-cell">
+        <button class="ic-btn" title="Download" onclick="openDownloadPage('${f.id}')">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="ic-btn" title="Share" onclick="openShare('${f.id}')">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+        <button class="ic-btn del" title="Delete" onclick="delFile('${f.id}',${f.size||0},'${f.name}','${f.megaAccount}','${encodeURIComponent(f.megaNodeId||'')}')">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div></td>
+    </tr>`).join('');
+}
+// Open file on YOUR download page by creating a temp share or using existing share
+window.openDownloadPage = async (fileId) => {
+  const f = userFiles.find(f=>f.id===fileId);
+  if(!f) return;
+  // Check if file already has a share
+  const existing = userShares.find(s=>s.fileId===fileId);
+  if(existing){ window.open(existing.link,'_blank'); return; }
+  // No share yet — create a permanent one silently then open
+  const shareId = randId();
+  const base = getSiteBase();
+  const shareLink = `${base}download.html?id=${shareId}`;
+  await setDoc(doc(db,'shares',shareId),{
+    id:shareId, uid:currentUser.uid, fileId,
+    fileName:f.name, link:shareLink,
+    megaLink:f.megaLink, expiry:'Never',
+    createdAt:serverTimestamp()
+  });
+  await updateDoc(doc(db,'files',fileId),{shared:true});
+  await loadShares();
+  await loadFiles();
+  window.open(shareLink,'_blank');
+};
+window.filterFiles=v=>{
+  document.querySelectorAll('#file-tbody tr').forEach(r=>{
+    r.style.display=r.textContent.toLowerCase().includes(v.toLowerCase())?'':'none';
+  });
+};
+
+// ════════════════════════════════════════════════════
+// UPLOAD — Direct browser → MEGA using megajs
+// No proxy, no server needed
+// ════════════════════════════════════════════════════
+window.dzOver=e=>{e.preventDefault();document.getElementById('drop-zone').classList.add('over');};
+window.dzLeave=()=>document.getElementById('drop-zone').classList.remove('over');
+window.dzDrop=e=>{e.preventDefault();dzLeave();processFiles(e.dataTransfer.files);};
+document.getElementById('file-input').addEventListener('change',e=>{processFiles(e.target.files);e.target.value='';});
+
+async function processFiles(list){
+  const totalUsed=userFiles.reduce((a,f)=>a+(f.size||0),0);
+  for(const file of Array.from(list)){
+    if(totalUsed+file.size>USER_CAP){
+      toast('⚠️ Not enough space — '+fmtB(USER_CAP-totalUsed)+' left');return;
+    }
+    const acct=getMegaAcct(file.size);
+    await uploadToMega(file,acct);
+  }
+}
+
+async function uploadToMega(file, acct){
+  const ext=file.name.split('.').pop()||'';
+  const pid=mkProgress(file.name, acct);
+
+  try {
+    // 1. Login to MEGA (cached after first login)
+    setStatus(pid,'Connecting to cloud storage…');
+    const storage=await getMega(acct);
+
+    // 2. Read file as ArrayBuffer
+    setStatus(pid,'Reading file…');
+    const buffer=await file.arrayBuffer();
+
+   // 3. Upload with progress tracking
+    setStatus(pid,'Uploading…');
+    const upload=storage.upload(
+      { name: file.name, size: file.size },
+      new Uint8Array(buffer)
+    );
+    
+    // Track progress via upload events
+    upload.on('progress', ({bytesLoaded, bytesTotal})=>{
+      if(bytesTotal>0){
+        const pct=Math.round(bytesLoaded/bytesTotal*100);
+        setPct(pid, pct);
+        setStatus(pid,'Uploading… '+pct+'%');
+      }
+    });
+
+    // Wait for upload to complete
+    const megaFile=await upload.complete;
+
+    // 4. Get public share link
+    setStatus(pid,'Getting share link…');
+    const megaLink=await megaFile.link();
+    const megaNodeId=megaFile.nodeId;
+
+    // 5. Save metadata to Firestore
+    const fileId=randId();
+    await setDoc(doc(db,'files',fileId),{
+      id:fileId,
+      uid:currentUser.uid,
+      name:file.name,
+      size:file.size,
+      ext,
+      megaAccount:acct,     // 'm1' or 'm2'
+      megaNodeId,           // needed for deletion
+      megaLink,             // public MEGA link e.g. https://mega.nz/file/xxx
+      shared:false,
+      createdAt:serverTimestamp()
+    });
+    await updateDoc(doc(db,'users',currentUser.uid),{storageUsed:increment(file.size)});
+    await loadFiles();
+    doneProgress(pid);
+    toast('✅ '+file.name+' uploaded to '+acctLabel(acct));
+
+  } catch(err){
+    failProgress(pid,err.message);
+    toast('❌ Upload failed: '+err.message);
+    console.error('Upload error:',err);
+  }
+}
+
+// ── DELETE ──
+window.delFile=async(id,size,name,acct,nodeIdEnc)=>{
+  if(!confirm('Delete "'+name+'"? Cannot be undone.'))return;
+  try{
+    const nodeId=decodeURIComponent(nodeIdEnc);
+    const storage=await getMega(acct);
+    const megaFile=storage.files[nodeId];
+    if(megaFile) await megaFile.delete(true);
+    await deleteDoc(doc(db,'files',id));
+    await updateDoc(doc(db,'users',currentUser.uid),{storageUsed:increment(-Number(size))});
+    await loadFiles();
+    toast('🗑️ '+name+' deleted');
+  }catch(err){
+    toast('❌ Delete failed: '+err.message);
+    console.error(err);
+  }
+};
+
+// ── PROGRESS HELPERS ──
+function mkProgress(name,acct){
+  const pid='p'+randId(),col=acctColor(acct),label=acctLabel(acct);
+  const el=document.createElement('div');
+  el.className='progress-card';el.id=pid;
+  el.innerHTML=`<div class="pc-icon">${fileEmoji(name.split('.').pop())}</div><div class="pc-body"><div class="pc-name">${name}</div><div class="pc-route" style="color:${col}">→ ${label}</div><div class="pc-bar"><div class="pc-fill" id="f${pid}" style="background:${col};width:0%"></div></div><div class="pc-status" id="s${pid}">Starting…</div></div><div class="pc-pct" id="pp${pid}">0%</div>`;
+  document.getElementById('progress-area').prepend(el);
+  return pid;
+}
+function setPct(pid,pct){const f=document.getElementById('f'+pid),p=document.getElementById('pp'+pid);if(f)f.style.width=pct+'%';if(p)p.textContent=pct+'%';}
+function setStatus(pid,msg){const s=document.getElementById('s'+pid);if(s)s.textContent=msg;}
+function doneProgress(pid){setPct(pid,100);setStatus(pid,'Done ✓');const s=document.getElementById('s'+pid);if(s)s.style.color='var(--green)';setTimeout(()=>document.getElementById(pid)?.remove(),1200);}
+function failProgress(pid,msg){const f=document.getElementById('f'+pid),s=document.getElementById('s'+pid);if(f)f.style.background='var(--red)';if(s){s.textContent='❌ '+msg;s.style.color='var(--red)';}}
+
+// ── SHARE ──
+// Base URL for download links — works for local files AND hosted sites
+function getSiteBase(){
+  // Works for both local file:// testing and hosted websites
+  const p = window.location.pathname;
+  const folder = p.substring(0, p.lastIndexOf('/') + 1);
+  if (window.location.protocol === 'file:') {
+    // Local file — build a file:// URL pointing to download.html in same folder
+    return window.location.origin + folder;
+  }
+  return window.location.origin + folder;
+}
+
+// Build download page link — relative path works for both local and hosted
+function buildDownloadLink(shareId) {
+  const p = window.location.pathname;
+  const folder = p.substring(0, p.lastIndexOf('/') + 1);
+  if (window.location.protocol === 'file:') {
+    // file:// protocol — use full path
+    return window.location.href.replace('dashboard.html','') + 'download.html?id=' + shareId;
+  }
+  return window.location.origin + folder + 'download.html?id=' + shareId;
+}
+
+window.openShare=id=>{
+  shareTarget=userFiles.find(f=>f.id===id);
+  if(!shareTarget)return;
+  document.getElementById('share-sub').textContent=shareTarget.name+' · '+fmtB(shareTarget.size);
+  document.getElementById('share-link').value='Click "Create link" below →';
+  // Reset copy button
+  const b=document.getElementById('cp-btn');b.textContent='Copy';b.classList.remove('ok');
+  document.getElementById('mo-share').classList.add('show');
+};
+
+window.closeModal=()=>document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+
+window.copyLink=()=>{
+  const val=document.getElementById('share-link').value;
+  if(val.includes('Create link'))return;
+  navigator.clipboard?.writeText(val).catch(()=>{});
+  const b=document.getElementById('cp-btn');b.textContent='Copied!';b.classList.add('ok');
+  setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok');},2000);
+};
+
+window.setExp=btn=>{
+  btn.parentElement.querySelectorAll('.exp-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+};
+
+window.confirmShare=async()=>{
+  if(!shareTarget)return;
+  const btn=document.querySelector('#mo-share .primary');
+  btn.textContent='Creating…'; btn.disabled=true;
+  try{
+    const expEl=document.querySelector('.exp-btn.on');
+    const expiry=expEl?expEl.textContent.trim():'24 hours';
+    const shareId=randId();
+    const shareLink=buildDownloadLink(shareId);
+    await setDoc(doc(db,'shares',shareId),{
+      id:shareId, uid:currentUser.uid,
+      fileId:shareTarget.id, fileName:shareTarget.name,
+      link:shareLink, megaLink:shareTarget.megaLink,
+      expiry, createdAt:serverTimestamp()
+    });
+    await updateDoc(doc(db,'files',shareTarget.id),{shared:true});
+    document.getElementById('share-link').value=shareLink;
+    await loadFiles();
+    await loadShares();
+    toast('🔗 Link created! Copy it above.');
+  }catch(err){
+    toast('❌ Failed: '+err.message);
+    console.error(err);
+  }finally{
+    btn.textContent='Create link'; btn.disabled=false;
+  }
+};
+
+// Download button — opens download page, creates share if none exists
+window.openDownloadPage=async(fileId)=>{
+  const f=userFiles.find(f=>f.id===fileId);
+  if(!f)return;
+  const existing=userShares.find(s=>s.fileId===fileId);
+  if(existing){ window.open(existing.link,'_blank'); return; }
+  toast('⏳ Creating download link…');
+  const shareId=randId();
+  const shareLink=buildDownloadLink(shareId);
+  await setDoc(doc(db,'shares',shareId),{
+    id:shareId, uid:currentUser.uid, fileId,
+    fileName:f.name, link:shareLink,
+    megaLink:f.megaLink, expiry:'Never',
+    createdAt:serverTimestamp()
+  });
+  await updateDoc(doc(db,'files',fileId),{shared:true});
+  await loadShares();
+  await loadFiles();
+  window.open(shareLink,'_blank');
+};
+function renderShares(){
+  const tbody  = document.getElementById('shares-tbody');
+  const empty  = document.getElementById('shares-empty');
+  const table  = document.getElementById('shares-table');
+
+  if(!userShares.length){
+    tbody.innerHTML = '';
+    table.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  table.style.display = 'table';
+
+  tbody.innerHTML = userShares.map(s=>{
+    const shortLink = (s.link||'').length > 45
+      ? (s.link||'').slice(0,45)+'…'
+      : (s.link||'—');
+    const safeLink = encodeURIComponent(s.link||'');
+    return `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">${fileEmoji((s.fileName||'').split('.').pop())}</span>
+          <span style="font-weight:500;font-size:13px;">${s.fileName||'—'}</span>
+        </div>
+      </td>
+      <td>
+        <code style="font-size:11px;color:var(--muted);word-break:break-all;">${shortLink}</code>
+      </td>
+      <td><span class="chip chip-gray">${s.expiry||'—'}</span></td>
+      <td class="td-meta">${timeAgo(s.createdAt)}</td>
+      <td>
+        <div style="display:flex;gap:5px;">
+          <button class="ic-btn" title="Copy link" onclick="copyShareLink('${safeLink}')">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          </button>
+          <button class="ic-btn" title="Open link" onclick="window.open(decodeURIComponent('${safeLink}'),'_blank')">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+window.copyShareLink = encoded => {
+  navigator.clipboard?.writeText(decodeURIComponent(encoded))
+    .then(()=>toast('📋 Link copied!'))
+    .catch(()=>toast('❌ Could not copy'));
+};
+
+window.switchTab=(name,btn)=>{document.querySelectorAll('.ds').forEach(d=>d.classList.remove('active'));document.getElementById('ds-'+name).classList.add('active');document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');};
+let tt;
+window.toast=msg=>{const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3000);};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeModal();});
+</script>
+</body>
+</html>

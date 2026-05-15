@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download — FireStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f0f0f;--paper:#fafaf8;--soft:#f3f3ef;--line:#e4e4df;
+  --muted:#888882;--dim:#c2c2bb;--w:#fff;
+  --green:#1a7a4a;--gl:#e8f5ee;
+  --red:#b91c1c;--rl:#fee2e2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Geist',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:90;height:56px;background:rgba(250,250,248,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;}
+.logo{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);}
+.logo-mark{width:28px;height:28px;background:var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-right{display:flex;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;border:none;text-decoration:none;transition:all .15s;}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ink);}
+.btn-solid{background:var(--ink);color:#fff;}
+.btn-solid:hover{background:#2c2c2c;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-green{background:var(--green);color:#fff;font-size:15px;padding:14px 32px;border-radius:12px;}
+.btn-green:hover{background:#155a38;}
+.btn-green:disabled{background:var(--dim);cursor:not-allowed;}
+
+/* PAGE */
+.page{padding-top:56px;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.download-box{background:var(--w);border:1px solid var(--line);border-radius:24px;padding:40px;max-width:480px;width:100%;margin:20px;box-shadow:0 4px 32px rgba(0,0,0,.06);text-align:center;}
+
+/* FILE ICON */
+.file-icon-wrap{width:80px;height:80px;border-radius:20px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:40px;}
+
+/* FILE INFO */
+.file-name{font-family:'Instrument Serif',serif;font-size:22px;margin-bottom:6px;word-break:break-all;line-height:1.3;}
+.file-meta{font-size:13px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
+.meta-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
+.chip-cloud{background:#e8eef9;color:#1a4fa0;}
+.chip-size{background:var(--soft);color:var(--muted);}
+.chip-exp{background:var(--soft);color:var(--muted);}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--line);margin:24px 0;}
+
+/* DOWNLOAD BTN */
+.download-section{margin-bottom:20px;}
+.dl-btn-wrap{margin-bottom:12px;}
+.dl-note{font-size:12px;color:var(--muted);line-height:1.6;}
+.dl-note a{color:var(--ink);font-weight:600;}
+
+/* PROGRESS */
+.progress-wrap{margin:16px 0;display:none;}
+.progress-wrap.show{display:block;}
+.progress-bar-bg{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:8px;}
+.progress-bar-fill{height:100%;background:var(--green);border-radius:99px;transition:width .3s;width:0%;}
+.progress-text{font-size:12px;color:var(--muted);}
+
+/* STATES */
+.state-loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 0;}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.state-error{background:var(--rl);border:1px solid rgba(185,28,28,.2);border-radius:12px;padding:16px;font-size:13px;color:var(--red);margin-bottom:16px;}
+.state-expired{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px;font-size:13px;color:#92400e;margin-bottom:16px;}
+
+/* SHARED BY */
+.shared-by{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:20px;text-align:left;}
+.sb-avatar{width:36px;height:36px;border-radius:9px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.sb-label{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.sb-name{font-size:13px;font-weight:600;}
+
+/* BRANDING */
+.branding{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--muted);}
+.branding a{color:var(--ink);font-weight:600;text-decoration:none;}
+.branding a:hover{text-decoration:underline;}
+
+/* FOOTER */
+footer{text-align:center;padding:24px;font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+    FireStore
+  </a>
+  <div class="nav-right">
+    <a href="index.html" class="btn btn-outline btn-sm">Home</a>
+    <a href="index.html" class="btn btn-solid btn-sm">Get free storage →</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="download-box">
+
+    <!-- LOADING STATE -->
+    <div class="state-loading" id="state-loading">
+      <div class="spinner"></div>
+      <div style="font-size:14px;color:var(--muted);">Loading file info…</div>
+    </div>
+
+    <!-- ERROR STATE -->
+    <div id="state-error" style="display:none;">
+      <div class="file-icon-wrap">❌</div>
+      <div class="file-name">Link not found</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:8px;margin-bottom:20px;">This share link is invalid or has been removed.</div>
+      <a href="index.html" class="btn btn-solid" style="width:100%;justify-content:center;">Go to FireStore →</a>
+    </div>
+
+    <!-- EXPIRED STATE -->
+    <div id="state-expired" style="display:none;">
+      <div class="file-icon-wrap">⏰</div>
+      <div class="file-name">Link expired</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:8px;margin-bottom:20px;">This download link has expired. Ask the sender to create a new link.</div>
+      <a href="index.html" class="btn btn-solid" style="width:100%;justify-content:center;">Go to FireStore →</a>
+    </div>
+
+    <!-- SUCCESS STATE — main download UI -->
+    <div id="state-ready" style="display:none;">
+      <div class="file-icon-wrap" id="dl-icon">📄</div>
+      <div class="file-name" id="dl-name">filename.ext</div>
+      <div class="file-meta">
+        <span class="meta-chip chip-size" id="dl-size">—</span>
+        <span class="meta-chip chip-cloud">☁ FireStore</span>
+        <span class="meta-chip chip-exp" id="dl-exp">—</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="download-section">
+        <div class="dl-btn-wrap">
+          <button class="btn btn-green" id="dl-btn" onclick="startDownload()" style="width:100%;justify-content:center;">
+            ⬇ Download file
+          </button>
+        </div>
+
+        <!-- Progress bar shown during download preparation -->
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+          <div class="progress-text" id="progress-text">Preparing download…</div>
+        </div>
+
+        <div class="dl-note">
+          Shared securely via <strong>FireStore</strong> · end-to-end encrypted storage.
+          If download does not start, <a id="dl-link-fallback" href="#" target="_blank">click here</a>.
+        </div>
+      </div>
+
+      <!-- Shared by -->
+      <div class="shared-by" id="shared-by-box" style="display:none;">
+        <div class="sb-avatar" id="sb-av">?</div>
+        <div>
+          <div class="sb-label">Shared by</div>
+          <div class="sb-name" id="sb-name-el">—</div>
+        </div>
+      </div>
+
+      <!-- FireStore branding -->
+      <div class="branding">
+        <span>Powered by</span>
+        <a href="index.html">☁ FireStore</a>
+        <span>· Free 1 GB storage for everyone</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>© <span id="yr"></span> <strong>Lalit Bhandekar</strong> · FireStore. All rights reserved.</footer>
+
+<script type="module">
+import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getFirestore, collection, query, where, getDocs, doc, getDoc
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ════════════════════════════════════════════
+// 🔴 PASTE YOUR FIREBASE CONFIG HERE
+// Same config as all other pages
+// ════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "AIzaSyDSGabvva0oS-GMoWDd1kw2-vF0ut0ilqA",
+  authDomain:        "free-cloud-d4e14.firebaseapp.com",
+  projectId:         "free-cloud-d4e14",
+  storageBucket:     "free-cloud-d4e14.firebasestorage.app",
+  messagingSenderId: "584173292385",
+  appId:             "1:584173292385:web:b5376eeb740e5781d7d320"
+};
+// ════════════════════════════════════════════
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+// ── HELPERS ──
+function fmtB(b){
+  if(!b)return '0 B';
+  const MB=1024**2,GB=1024**3;
+  if(b<1024)return b+' B';
+  if(b<MB)return(b/1024).toFixed(1)+' KB';
+  if(b<GB)return(b/MB).toFixed(1)+' MB';
+  return(b/GB).toFixed(2)+' GB';
+}
+function fileEmoji(ext){
+  const m={jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',webp:'🖼️',svg:'🎨',mp4:'🎬',mov:'🎬',avi:'🎬',mkv:'🎬',mp3:'🎵',wav:'🎵',pdf:'📋',doc:'📝',docx:'📝',txt:'📄',md:'📄',zip:'🗜️',rar:'🗜️',gz:'📦',tar:'📦',xls:'📊',xlsx:'📊',csv:'📊',js:'⚙️',ts:'⚙️',py:'🐍',html:'🌐',css:'🎨'};
+  return m[(ext||'').toLowerCase()]||'📄';
+}
+function isExpired(expiry, createdAt){
+  if(!expiry || expiry==='Never') return false;
+  const created = createdAt?.toDate ? createdAt.toDate() : new Date(createdAt);
+  const ms = {
+    '1 hour':   3600000,
+    '24 hours': 86400000,
+    '7 days':   604800000
+  };
+  const limit = ms[expiry];
+  if(!limit) return false;
+  return Date.now() > created.getTime() + limit;
+}
+
+// ── READ SHARE ID FROM URL ──
+// URL format: download.html?id=SHARE_ID
+// When you create a share link, save it as:
+// https://yourwebsite.com/download.html?id=SHARE_DOC_ID
+const params  = new URLSearchParams(window.location.search);
+const shareId = params.get('id');
+
+async function loadShare(){
+  if(!shareId){
+    showState('error');
+    return;
+  }
+
+  try {
+    // Look up the share document in Firestore by its ID
+    const shareSnap = await getDoc(doc(db, 'shares', shareId));
+
+    if(!shareSnap.exists()){
+      showState('error');
+      return;
+    }
+
+    const share = shareSnap.data();
+
+    // Check expiry
+    if(isExpired(share.expiry, share.createdAt)){
+      showState('expired');
+      return;
+    }
+
+    // Get megaLink — first try from share doc directly (faster),
+    // then fall back to file doc
+    let megaLink = share.megaLink || null;
+    let fileName = share.fileName || 'Unknown file';
+    let fileSize = 0;
+    let fileExt  = fileName.split('.').pop() || '';
+    let ownerName = null;
+
+    // Get file doc for size and ext
+    if(share.fileId){
+      try{
+        const fileSnap = await getDoc(doc(db, 'files', share.fileId));
+        if(fileSnap.exists()){
+          const file = fileSnap.data();
+          if(!megaLink) megaLink = file.megaLink;
+          fileSize = file.size || 0;
+          fileExt  = file.ext || fileExt;
+          fileName = file.name || fileName;
+
+          // Get owner name
+          if(file.uid){
+            try{
+              const userSnap = await getDoc(doc(db,'users',file.uid));
+              if(userSnap.exists()) ownerName = userSnap.data().name;
+            }catch(e){}
+          }
+        }
+      }catch(e){ console.warn('Could not load file doc:', e); }
+    }
+
+    if(!megaLink){
+      showState('error');
+      return;
+    }
+
+    // Populate the UI
+    document.title = fileName + ' — FireStore Download';
+    document.getElementById('dl-icon').textContent   = fileEmoji(fileExt);
+    document.getElementById('dl-name').textContent   = fileName;
+    document.getElementById('dl-size').textContent   = fileSize ? fmtB(fileSize) : 'Unknown size';
+    document.getElementById('dl-exp').textContent    = share.expiry==='Never'?'Never expires':'Expires: '+share.expiry;
+    document.getElementById('dl-link-fallback').href = megaLink;
+
+    // Store mega link for download button
+    window._megaLink = megaLink;
+
+    // Show shared-by box if we have owner name
+    if(ownerName){
+      document.getElementById('shared-by-box').style.display = 'flex';
+      document.getElementById('sb-av').textContent           = ownerName.charAt(0).toUpperCase();
+      document.getElementById('sb-name-el').textContent      = ownerName;
+    }
+
+    showState('ready');
+
+  } catch(err){
+    console.error('Error loading share:', err);
+    showState('error');
+  }
+}
+
+function showState(s){
+  document.getElementById('state-loading').style.display = 'none';
+  document.getElementById('state-error').style.display   = 'none';
+  document.getElementById('state-expired').style.display = 'none';
+  document.getElementById('state-ready').style.display   = 'none';
+  if(s==='loading') document.getElementById('state-loading').style.display='flex';
+  if(s==='error')   document.getElementById('state-error').style.display='block';
+  if(s==='expired') document.getElementById('state-expired').style.display='block';
+  if(s==='ready')   document.getElementById('state-ready').style.display='block';
+}
+
+window.startDownload = async () => {
+  const link = window._megaLink;
+  const name = document.getElementById('dl-name').textContent || 'download';
+  if(!link){ alert('Download link not available'); return; }
+
+  const btn = document.getElementById('dl-btn');
+  const pw  = document.getElementById('progress-wrap');
+  const pf  = document.getElementById('progress-fill');
+  const pt  = document.getElementById('progress-text');
+
+  btn.disabled = true;
+  btn.textContent = '⬇ Downloading…';
+  pw.classList.add('show');
+
+  try {
+    pt.textContent = 'Fetching file…';
+    pf.style.width = '10%';
+
+    // Try to fetch the file as a blob for a direct download
+    // This works when MEGA allows CORS (public files do)
+    const response = await fetch(link, { mode: 'cors' });
+
+    if(!response.ok) throw new Error('Fetch failed');
+
+    const contentLength = response.headers.get('Content-Length');
+    const total = contentLength ? parseInt(contentLength) : 0;
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+
+    while(true){
+      const { done, value } = await reader.read();
+      if(done) break;
+      chunks.push(value);
+      received += value.length;
+      if(total > 0){
+        const pct = Math.min(Math.round(received/total*100), 95);
+        pf.style.width = pct + '%';
+        pt.textContent = 'Downloading… ' + pct + '%';
+      } else {
+        // Unknown size — pulse
+        pt.textContent = 'Downloading… ' + Math.round(received/1024) + ' KB';
+      }
+    }
+
+    pf.style.width = '100%';
+    pt.textContent = 'Download complete!';
+
+    // Create a blob URL and trigger download
+    const blob   = new Blob(chunks);
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href     = blobUrl;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+    btn.textContent = '⬇ Download again';
+    btn.disabled = false;
+
+  } catch(err){
+    // CORS blocked — fall back to opening link in new tab
+    console.warn('Direct fetch failed, falling back to link open:', err);
+    pt.textContent = 'Opening download in new tab…';
+    pf.style.width = '100%';
+    setTimeout(()=>{
+      window.open(link, '_blank');
+      btn.textContent = '⬇ Download again';
+      btn.disabled = false;
+      pw.classList.remove('show');
+    }, 600);
+  }
+};
+
+loadShare();
+</script>
+</body>
+</html>

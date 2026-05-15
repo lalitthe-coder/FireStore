@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FireStore — Free Storage for Everyone</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0f0f;--paper:#fafaf8;--soft:#f3f3ef;--line:#e4e4df;--muted:#888882;--dim:#c2c2bb;--w:#fff;--green:#1a7a4a;--gl:#e8f5ee;--orange:#c45c00;--ol:#fff0e6;--blue:#1a4fa0;--bl:#e8eef9;--red:#b91c1c;--rl:#fee2e2;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Geist',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:90;height:56px;background:rgba(250,250,248,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;}
+.logo{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);}
+.logo-mark{width:28px;height:28px;background:var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-links{display:flex;align-items:center;gap:2px;}
+.nav-link{padding:5px 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .15s;font-family:'Geist',sans-serif;}
+.nav-link:hover,.nav-link.active{color:var(--ink);background:var(--soft);}
+.nav-actions{display:flex;gap:8px;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;border:none;text-decoration:none;transition:all .15s;}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ink);}
+.btn-solid{background:var(--ink);color:#fff;}
+.btn-solid:hover{background:#2c2c2c;}
+.btn-sm{padding:6px 14px;font-size:13px;}
+#nav-user{display:none;align-items:center;gap:10px;}
+.nav-avatar{width:30px;height:30px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.nav-name{font-size:13px;font-weight:600;}
+
+/* HERO */
+.hero{max-width:960px;margin:0 auto;padding:96px 28px 64px;display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:center;}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase;}
+.hero-h1{font-family:'Instrument Serif',serif;font-size:clamp(40px,5.5vw,62px);line-height:1.08;margin-bottom:18px;}
+.hero-h1 em{font-style:italic;color:var(--muted);}
+.hero-p{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:30px;max-width:400px;}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.hero-card{background:var(--w);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 2px 20px rgba(0,0,0,.04);}
+.hero-limit{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--soft);border-radius:12px;margin-bottom:20px;}
+.hero-limit-icon{font-size:22px;}
+.hero-limit-text{font-size:13px;font-weight:600;}
+.hero-limit-sub{font-size:11px;color:var(--muted);}
+.route-list{display:flex;flex-direction:column;gap:8px;}
+.route-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);}
+.route-left{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;}
+.rdot{width:8px;height:8px;border-radius:50%;}
+.route-right{font-size:11px;color:var(--muted);}
+
+/* STATS BAR */
+.stats-bar{background:var(--ink);padding:32px 28px;}
+.stats-inner{max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.stat-item{text-align:center;}
+.stat-num{font-family:'Instrument Serif',serif;font-size:36px;color:#fff;margin-bottom:4px;}
+.stat-label{font-size:12px;color:rgba(255,255,255,.4);}
+
+/* HOW IT WORKS */
+.section{padding:80px 28px;}
+.section-inner{max-width:960px;margin:0 auto;}
+.section-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
+.section-h{font-family:'Instrument Serif',serif;font-size:clamp(28px,4vw,44px);line-height:1.12;margin-bottom:48px;}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.step-card{background:var(--w);border:1px solid var(--line);border-radius:16px;padding:22px;}
+.step-num{width:30px;height:30px;background:var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-bottom:14px;}
+.step-title{font-size:14px;font-weight:600;margin-bottom:6px;}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.65;}
+
+/* STORAGE CARDS */
+.storage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.sc{background:var(--w);border:1px solid var(--line);border-radius:16px;padding:24px;}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sc-logo{font-size:26px;}
+.sc-badge{font-size:10px;padding:3px 10px;border-radius:999px;font-weight:700;}
+.sc-badge.g{background:var(--gl);color:var(--green);}
+.sc-badge.o{background:var(--ol);color:var(--orange);}
+.sc-badge.b{background:var(--bl);color:var(--blue);}
+.sc-name{font-size:15px;font-weight:700;margin-bottom:6px;}
+.sc-desc{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:16px;}
+.sc-stat{font-size:11px;color:var(--dim);padding-top:12px;border-top:1px solid var(--line);}
+.sc-stat strong{color:var(--ink);}
+
+/* SIGNUP CTA */
+.cta-section{background:var(--ink);padding:80px 28px;text-align:center;}
+.cta-h{font-family:'Instrument Serif',serif;font-size:clamp(30px,4vw,46px);color:#fff;margin-bottom:14px;}
+.cta-p{font-size:15px;color:rgba(255,255,255,.5);margin-bottom:32px;}
+.btn-white{background:#fff;color:var(--ink);border:none;}
+.btn-white:hover{background:#f0f0f0;}
+
+/* FOOTER */
+footer{background:var(--soft);border-top:1px solid var(--line);padding:28px 32px;}
+.footer-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-copy{font-size:12px;color:var(--muted);}
+.footer-links{display:flex;gap:20px;}
+.footer-link{font-size:13px;color:var(--muted);text-decoration:none;transition:color .15s;}
+.footer-link:hover{color:var(--ink);}
+
+/* AUTH MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.show{display:flex;}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,.14);animation:mIn .2s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-head{padding:28px 28px 0;}
+.modal-title{font-family:'Instrument Serif',serif;font-size:26px;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:22px;}
+.modal-body{padding:0 28px 28px;}
+.modal-footer{text-align:center;font-size:13px;color:var(--muted);padding:16px 28px;border-top:1px solid var(--line);}
+.modal-footer a{color:var(--ink);font-weight:600;cursor:pointer;}
+.form-row{margin-bottom:16px;}
+.form-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink);margin-bottom:6px;}
+.form-input{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;font-family:'Geist',sans-serif;outline:none;transition:border-color .15s;background:var(--paper);}
+.form-input:focus{border-color:var(--ink);}
+.form-error{font-size:12px;color:var(--red);margin-top:5px;display:none;}
+.form-success{font-size:12px;color:var(--green);margin-top:5px;display:none;}
+.divider{text-align:center;font-size:12px;color:var(--dim);margin:14px 0;position:relative;}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--line);}
+.divider::before{left:0;}.divider::after{right:0;}
+.google-btn{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-size:13px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;transition:border-color .15s;}
+.google-btn:hover{border-color:var(--ink);}
+.forgot{font-size:12px;color:var(--muted);cursor:pointer;float:right;text-decoration:none;}
+.forgot:hover{color:var(--ink);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;pointer-events:none;z-index:300;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:720px){
+  .hero{grid-template-columns:1fr;gap:32px;padding:80px 20px 48px;}
+  .steps-grid,.storage-grid{grid-template-columns:1fr;}
+  .stats-inner{grid-template-columns:repeat(2,1fr);}
+  nav{padding:0 16px;}
+  .nav-links{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+    FireStore
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link active">Home</a>
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="about.html" class="nav-link">About</a>
+    <a href="contact.html" class="nav-link">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <div id="nav-auth">
+      <button class="btn btn-outline btn-sm" onclick="openModal('login')">Sign in</button>
+      <button class="btn btn-solid btn-sm" onclick="openModal('signup')" style="margin-left:8px;">Get started free</button>
+    </div>
+    <div id="nav-user">
+      <div class="nav-avatar" id="nav-av">?</div>
+      <span class="nav-name" id="nav-nm"></span>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section style="background:var(--paper);">
+  <div class="hero">
+    <div>
+      <div class="hero-tag">✦ 1 GB free per user · no card needed</div>
+      <h1 class="hero-h1">Store &amp; share<br>files <em>for free</em></h1>
+      <p class="hero-p">FireStore gives every user 1 GB of real cloud storage — powered by Supabase, Firebase and Cloudflare R2. Sign up and start uploading in seconds.</p>
+      <div class="hero-btns">
+        <button class="btn btn-solid" onclick="openModal('signup')">Get 1 GB free →</button>
+        <a href="about.html" class="btn btn-outline">How it works</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-limit">
+        <div class="hero-limit-icon">☁️</div>
+        <div>
+          <div class="hero-limit-text">1 GB per account</div>
+          <div class="hero-limit-sub">Auto-routed to best provider · No setup needed</div>
+        </div>
+      </div>
+      <div class="route-list">
+        <div class="route-row"><div class="route-left"><div class="rdot" style="background:#1a7a4a;"></div>Storage Pool 1</div><div class="route-right">High-speed · Up to 500 MB</div></div>
+        <div class="route-row"><div class="route-left"><div class="rdot" style="background:#c45c00;"></div>Storage Pool 2</div><div class="route-right">Extended · Up to 1 GB</div></div>
+        <div class="route-row"><div class="route-left"><div class="rdot" style="background:#1a4fa0;"></div>Auto-routing</div><div class="route-right">Switched automatically</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-num">1 GB</div><div class="stat-label">Free per user</div></div>
+    <div class="stat-item"><div class="stat-num">40 GB</div><div class="stat-label">Platform storage</div></div>
+    <div class="stat-item"><div class="stat-num">0₹</div><div class="stat-label">Cost to you</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Real cloud storage</div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-tag">How it works</div>
+    <div class="section-h">Upload in 4 simple steps</div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><div class="step-title">Create account</div><div class="step-desc">Sign up free with your email. No credit card. No hidden charges. 1 GB is yours immediately.</div></div>
+      <div class="step-card"><div class="step-num">2</div><div class="step-title">Upload your file</div><div class="step-desc">Drag and drop or browse. Any file type — photos, videos, documents, archives.</div></div>
+      <div class="step-card"><div class="step-num">3</div><div class="step-title">Auto-routed</div><div class="step-desc">We pick the best storage provider automatically based on your file size. Zero effort from you.</div></div>
+      <div class="step-card"><div class="step-num">4</div><div class="step-title">Share the link</div><div class="step-desc">Copy your unique download link and share it with anyone. Set an expiry or keep it forever.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STORAGE PROVIDERS -->
+<section class="section" style="background:var(--w);border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+  <div class="section-inner">
+    <div class="section-tag">Built on</div>
+    <div class="section-h">Enterprise-grade<br>cloud infrastructure</div>
+    <div class="storage-grid">
+      <div class="sc">
+        <div class="sc-top"><div class="sc-logo">🔒</div><div class="sc-badge g">Encrypted</div></div>
+        <div class="sc-name">End-to-end encryption</div>
+        <div class="sc-desc">Every file you upload is encrypted before leaving your browser. Your data is protected in transit and at rest. Nobody — not even FireStore — can read your files.</div>
+        <div class="sc-stat">AES-256 encryption · Zero-knowledge storage · Files never exposed</div>
+      </div>
+      <div class="sc">
+        <div class="sc-top"><div class="sc-logo">⚡</div><div class="sc-badge o">Fast</div></div>
+        <div class="sc-name">Global edge network</div>
+        <div class="sc-desc">Files are stored on globally distributed infrastructure with edge nodes across Asia, Europe and North America. Fast uploads and downloads from anywhere in the world.</div>
+        <div class="sc-stat">Low latency in India · Mumbai & Singapore nodes · Global CDN</div>
+      </div>
+      <div class="sc">
+        <div class="sc-top"><div class="sc-logo">♾️</div><div class="sc-badge b">Reliable</div></div>
+        <div class="sc-name">99.9% uptime guarantee</div>
+        <div class="sc-desc">Built on redundant cloud infrastructure with automatic failover. Your files are always available when you or your recipients need them — no downtime, no data loss.</div>
+        <div class="sc-stat">Redundant storage · Auto failover · Always available</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-inner">
+    <div class="cta-h">Ready to start storing?</div>
+    <p class="cta-p">Sign up in 30 seconds. 1 GB free. No credit card required.</p>
+    <button class="btn btn-white btn-solid" onclick="openModal('signup')">Create free account →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copy">© <span id="yr"></span> <strong>Lalit Bhandekar</strong> · FireStore. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="index.html" class="footer-link">Home</a>
+      <a href="dashboard.html" class="footer-link">Dashboard</a>
+      <a href="about.html" class="footer-link">About</a>
+      <a href="contact.html" class="footer-link">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="mo-login" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Welcome back</div>
+      <div class="modal-sub">Sign in to your FireStore account</div>
+    </div>
+    <div class="modal-body">
+      <button class="google-btn" onclick="googleSignIn()">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.7 33.9 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+        Continue with Google
+      </button>
+      <div class="divider">or email</div>
+      <div class="form-row">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="li-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Password <a class="forgot" onclick="forgotPw()">Forgot?</a></label>
+        <input class="form-input" id="li-pw" type="password" placeholder="••••••••">
+      </div>
+      <div class="form-error" id="li-err"></div>
+      <button class="btn btn-solid" style="width:100%;justify-content:center;margin-top:4px;" id="li-btn" onclick="doLogin()">Sign in</button>
+    </div>
+    <div class="modal-footer">No account? <a onclick="switchModal('login','signup')">Sign up free</a></div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="overlay" id="mo-signup" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Get 1 GB free</div>
+      <div class="modal-sub">Create your FireStore account</div>
+    </div>
+    <div class="modal-body">
+      <button class="google-btn" onclick="googleSignIn()">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.7 33.9 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+        Sign up with Google
+      </button>
+      <div class="divider">or email</div>
+      <div class="form-row">
+        <label class="form-label">Full name</label>
+        <input class="form-input" id="su-name" placeholder="Your full name">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="su-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="su-pw" type="password" placeholder="Minimum 6 characters">
+      </div>
+      <div class="form-error" id="su-err"></div>
+      <div class="form-success" id="su-ok"></div>
+      <button class="btn btn-solid" style="width:100%;justify-content:center;margin-top:4px;" id="su-btn" onclick="doSignup()">Create free account</button>
+    </div>
+    <div class="modal-footer">Already have an account? <a onclick="switchModal('signup','login')">Sign in</a></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE SDK (v10 modular via CDN) -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signOut,
+  sendPasswordResetEmail,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ════════════════════════════════
+// 🔴 PASTE YOUR FIREBASE CONFIG HERE
+// ════════════════════════════════
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDSGabvva0oS-GMoWDd1kw2-vF0ut0ilqA",
+    authDomain: "free-cloud-d4e14.firebaseapp.com",
+    projectId: "free-cloud-d4e14",
+    storageBucket: "free-cloud-d4e14.firebasestorage.app",
+    messagingSenderId: "584173292385",
+    appId: "1:584173292385:web:b5376eeb740e5781d7d320"
+  };
+
+// ════════════════════════════════
+
+const app      = initializeApp(firebaseConfig);
+const auth     = getAuth(app);
+const db       = getFirestore(app);
+const gProvider= new GoogleAuthProvider();
+
+// Add this array here! Make sure it matches the one in admin.html
+const ADMIN_EMAILS = [
+  "lalit@freecloud.app",
+  "lalitbhandekar1@gmail.com" 
+];
+
+// ─── AUTH STATE ───
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById('nav-auth').style.display = 'none';
+    document.getElementById('nav-user').style.display = 'flex';
+    document.getElementById('nav-av').textContent = (user.displayName||user.email).charAt(0).toUpperCase();
+    document.getElementById('nav-nm').textContent = (user.displayName||user.email.split('@')[0]);
+  } else {
+    document.getElementById('nav-auth').style.display = 'flex';
+    document.getElementById('nav-user').style.display = 'none';
+  }
+});
+
+// ─── SIGN UP ───
+window.doSignup = async () => {
+  const name  = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pw    = document.getElementById('su-pw').value;
+  const err   = document.getElementById('su-err');
+  const ok    = document.getElementById('su-ok');
+  const btn   = document.getElementById('su-btn');
+  err.style.display='none'; ok.style.display='none';
+
+  if (!name||!email||!pw){ err.textContent='Please fill all fields.'; err.style.display='block'; return; }
+  if (pw.length < 6){ err.textContent='Password must be at least 6 characters.'; err.style.display='block'; return; }
+
+  btn.textContent='Creating account…'; btn.disabled=true;
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pw);
+    await updateProfile(cred.user, { displayName: name });
+    // Save user profile to Firestore
+    await setDoc(doc(db,'users', cred.user.uid), {
+      name, email, uid: cred.user.uid,
+      plan:'free', storageUsed:0, storageLimit: 1*1024*1024*1024,
+      createdAt: serverTimestamp()
+    });
+    ok.textContent='✅ Account created! Redirecting…'; ok.style.display='block';
+    setTimeout(() => {
+      if (ADMIN_EMAILS.includes(cred.user.email)) {
+        window.location.href = 'admin.html';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    }, 1500);
+  } catch(e) {
+    err.textContent = firebaseError(e.code);
+    err.style.display='block';
+    btn.textContent='Create free account'; btn.disabled=false;
+  }
+};
+
+// ─── SIGN IN ───
+window.doLogin = async () => {
+  const email = document.getElementById('li-email').value.trim();
+  const pw    = document.getElementById('li-pw').value;
+  const err   = document.getElementById('li-err');
+  const btn   = document.getElementById('li-btn');
+  err.style.display='none';
+
+  if (!email||!pw){ err.textContent='Please fill all fields.'; err.style.display='block'; return; }
+
+  btn.textContent='Signing in…'; btn.disabled=true;
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, pw);
+    // Check if the user is an admin
+    if (ADMIN_EMAILS.includes(cred.user.email)) {
+      window.location.href = 'admin.html';
+    } else {
+      window.location.href = 'dashboard.html';
+    }
+  } catch(e) {
+    err.textContent = firebaseError(e.code);
+    err.style.display='block';
+    btn.textContent='Sign in'; btn.disabled=false;
+  }
+};
+
+// ─── GOOGLE AUTH ───
+window.googleSignIn = async () => {
+  try {
+    const result = await signInWithPopup(auth, gProvider);
+    const user   = result.user;
+    const ref    = doc(db,'users', user.uid);
+    const snap   = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        name: user.displayName, email: user.email, uid: user.uid,
+        plan:'free', storageUsed:0, storageLimit: 1*1024*1024*1024,
+        createdAt: serverTimestamp()
+      });
+    }
+  // ... (Firestore setup code) ...
+    
+    // Check if the user is an admin
+    if (ADMIN_EMAILS.includes(user.email)) {
+      window.location.href = 'admin.html';
+    } else {
+      window.location.href = 'dashboard.html';
+    }
+  } catch(e) {
+    showToast('Google sign-in failed: '+e.message);
+  }
+};
+
+// ─── FORGOT PW ───
+window.forgotPw = async () => {
+  const email = document.getElementById('li-email').value.trim();
+  if (!email) { showToast('Enter your email first'); return; }
+  await sendPasswordResetEmail(auth, email);
+  showToast('✅ Password reset email sent!');
+};
+
+// ─── LOGOUT ───
+window.doLogout = async () => {
+  await signOut(auth);
+  showToast('Signed out');
+};
+
+// ─── ERROR MESSAGES ───
+function firebaseError(code) {
+  const map = {
+    'auth/email-already-in-use':    'This email is already registered.',
+    'auth/invalid-email':            'Please enter a valid email.',
+    'auth/weak-password':            'Password is too weak.',
+    'auth/user-not-found':           'No account found with this email.',
+    'auth/wrong-password':           'Incorrect password.',
+    'auth/invalid-credential':       'Invalid email or password.',
+    'auth/too-many-requests':        'Too many attempts. Try again later.',
+    'auth/network-request-failed':   'Network error. Check your connection.',
+  };
+  return map[code] || 'Something went wrong. Please try again.';
+}
+
+// ─── UTILS ───
+window.openModal   = (n) => { closeModals(); document.getElementById('mo-'+n).classList.add('show'); };
+window.closeModals = () => document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+window.switchModal = (a,b) => { document.getElementById('mo-'+a).classList.remove('show'); document.getElementById('mo-'+b).classList.add('show'); };
+
+let tt;
+window.showToast = (msg) => {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800);
+};
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') window.closeModals(); });
+</script>
+</body>
+</html>

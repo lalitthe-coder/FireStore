@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — FireStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0f0f;--paper:#fafaf8;--soft:#f3f3ef;--line:#e4e4df;--muted:#888882;--dim:#c2c2bb;--w:#fff;--green:#1a7a4a;--gl:#e8f5ee;--orange:#c45c00;--ol:#fff0e6;--blue:#1a4fa0;--bl:#e8eef9;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Geist',sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;}
+nav{position:fixed;top:0;left:0;right:0;z-index:90;height:56px;background:rgba(250,250,248,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;}
+.logo{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);}
+.logo-mark{width:28px;height:28px;background:var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-links{display:flex;align-items:center;gap:2px;}
+.nav-link{padding:5px 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:all .15s;}
+.nav-link:hover,.nav-link.active{color:var(--ink);background:var(--soft);}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;border:none;text-decoration:none;transition:all .15s;}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ink);}
+.btn-solid{background:var(--ink);color:#fff;}
+.btn-solid:hover{background:#2c2c2c;}
+
+.hero{padding:96px 28px 64px;max-width:720px;margin:0 auto;}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;}
+.h1{font-family:'Instrument Serif',serif;font-size:clamp(36px,5vw,54px);line-height:1.1;margin-bottom:20px;}
+.lead{font-size:16px;color:var(--muted);line-height:1.75;max-width:580px;}
+
+.section{padding:0 28px 72px;}
+.section-inner{max-width:720px;margin:0 auto;}
+.section-h{font-family:'Instrument Serif',serif;font-size:clamp(24px,3.5vw,36px);margin-bottom:24px;line-height:1.2;}
+
+.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:40px;}
+.card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:22px;}
+.card-icon{font-size:24px;margin-bottom:12px;}
+.card-title{font-size:14px;font-weight:600;margin-bottom:8px;}
+.card-text{font-size:13px;color:var(--muted);line-height:1.65;}
+
+.provider-list{display:flex;flex-direction:column;gap:12px;margin-bottom:48px;}
+.prov-item{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:20px 24px;display:flex;align-items:flex-start;gap:16px;}
+.prov-logo{font-size:28px;flex-shrink:0;margin-top:2px;}
+.prov-body{}
+.prov-name{font-size:15px;font-weight:700;margin-bottom:4px;}
+.prov-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:8px;}
+.prov-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;}
+.tag-g{background:var(--gl);color:var(--green);}
+.tag-o{background:var(--ol);color:var(--orange);}
+.tag-b{background:var(--bl);color:var(--blue);}
+
+.timeline{position:relative;padding-left:28px;}
+.timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:0;width:1px;background:var(--line);}
+.tl-item{position:relative;margin-bottom:28px;}
+.tl-dot{position:absolute;left:-24px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--paper);}
+.tl-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px;}
+.tl-title{font-size:14px;font-weight:600;margin-bottom:4px;}
+.tl-text{font-size:13px;color:var(--muted);line-height:1.6;}
+
+.founder-card{background:var(--ink);border-radius:20px;padding:32px;display:flex;align-items:center;gap:24px;margin-bottom:48px;}
+.founder-av{width:64px;height:64px;border-radius:14px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:28px;color:#fff;flex-shrink:0;}
+.founder-name{font-family:'Instrument Serif',serif;font-size:24px;color:#fff;margin-bottom:4px;}
+.founder-role{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:10px;}
+.founder-bio{font-size:13px;color:rgba(255,255,255,.6);line-height:1.65;}
+
+.faq-list{display:flex;flex-direction:column;gap:2px;}
+.faq-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--w);}
+.faq-q{padding:16px 20px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;}
+.faq-q:hover{background:var(--soft);}
+.faq-arrow{font-size:12px;color:var(--muted);transition:transform .2s;}
+.faq-a{padding:0 20px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease;font-size:13px;color:var(--muted);line-height:1.7;}
+.faq-item.open .faq-a{max-height:200px;padding:0 20px 16px;}
+.faq-item.open .faq-arrow{transform:rotate(90deg);}
+
+footer{background:var(--soft);border-top:1px solid var(--line);padding:28px 32px;}
+.footer-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-copy{font-size:12px;color:var(--muted);}
+.footer-links{display:flex;gap:20px;}
+.footer-link{font-size:13px;color:var(--muted);text-decoration:none;transition:color .15s;}
+.footer-link:hover{color:var(--ink);}
+
+@media(max-width:600px){.cards-2{grid-template-columns:1fr;}.founder-card{flex-direction:column;}.nav-links{display:none;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+    FireStore
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="about.html" class="nav-link active">About</a>
+    <a href="contact.html" class="nav-link">Contact</a>
+  </div>
+  <a href="index.html" class="btn btn-outline" style="font-size:13px;padding:6px 14px;">← Back to home</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="tag">About FireStore</div>
+  <h1 class="h1">Real cloud storage,<br>free for everyone</h1>
+  <p class="lead">FireStore gives every user 1 GB of genuine cloud storage — no tricks, no ads, no expiry. Backed by enterprise-grade encrypted infrastructure so your files are always fast, always safe.</p>
+</div>
+
+<!-- MISSION -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-h">Why we built this</div>
+    <div class="cards-2">
+      <div class="card"><div class="card-icon">🎯</div><div class="card-title">Our mission</div><div class="card-text">Make professional-grade cloud storage accessible to students, freelancers, and small businesses in India and around the world — completely free.</div></div>
+      <div class="card"><div class="card-icon">🔒</div><div class="card-title">Your privacy first</div><div class="card-text">We never read your files. Files are encrypted end-to-end. We only store your email and file metadata — nothing else. Zero knowledge architecture.</div></div>
+      <div class="card"><div class="card-icon">⚡</div><div class="card-title">Actually fast</div><div class="card-text">Files are stored on globally distributed infrastructure with edge nodes in Asia. Fast uploads and downloads no matter where you are.</div></div>
+      <div class="card"><div class="card-icon">🌏</div><div class="card-title">Built for India</div><div class="card-text">Our infrastructure has strong presence in India — low-latency uploads and downloads from Solapur, Mumbai, Chennai and everywhere in between.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INFRASTRUCTURE -->
+<div class="section" style="background:var(--w);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-top:64px;">
+  <div class="section-inner">
+    <div class="tag">Infrastructure</div>
+    <div class="section-h">What powers<br>your 1 GB</div>
+    <div class="provider-list">
+      <div class="prov-item">
+        <div class="prov-logo">🔒</div>
+        <div class="prov-body">
+          <div class="prov-name">End-to-end encryption</div>
+          <div class="prov-desc">Every file is encrypted in your browser before it touches the network. AES-256 encryption protects your data in transit and at rest. Nobody — not even FireStore staff — can read your files.</div>
+          <span class="prov-tag tag-g">Zero-knowledge · AES-256 · Always encrypted</span>
+        </div>
+      </div>
+      <div class="prov-item">
+        <div class="prov-logo">🌐</div>
+        <div class="prov-body">
+          <div class="prov-name">Global edge network</div>
+          <div class="prov-desc">Files are stored across globally distributed infrastructure. Edge nodes in Asia, Europe and North America mean fast download speeds for your recipients anywhere in the world — especially in India.</div>
+          <span class="prov-tag tag-o">Mumbai · Singapore · Global CDN · Low latency</span>
+        </div>
+      </div>
+      <div class="prov-item">
+        <div class="prov-logo">♾️</div>
+        <div class="prov-body">
+          <div class="prov-name">Redundant & reliable</div>
+          <div class="prov-desc">Files are stored with automatic redundancy and failover. If one node goes down, your files remain available. 99.9% uptime means your share links always work when your recipients click them.</div>
+          <span class="prov-tag tag-b">99.9% uptime · Auto failover · No data loss</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT ROUTES -->
+<div class="section" style="padding-top:64px;">
+  <div class="section-inner">
+    <div class="tag">How it works</div>
+    <div class="section-h">From upload<br>to share link</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-label">Step 1</div><div class="tl-title">You upload a file</div><div class="tl-text">Drop a file on the dashboard. We instantly check its size and encrypt it before it leaves your browser.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-label">Step 2</div><div class="tl-title">Auto-routing decision</div><div class="tl-text">Our system picks the best storage pool for your file automatically. This happens in milliseconds — completely invisible to you.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-label">Step 3</div><div class="tl-title">Quota check</div><div class="tl-text">We check your usage against your 1 GB limit. If the file fits, we proceed. If not, you see a clear message before anything is uploaded.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-label">Step 4</div><div class="tl-title">Upload & record</div><div class="tl-text">The file uploads to encrypted cloud storage. We record the metadata — name, size, date — in your account. Your quota updates in real time.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-label">Step 5</div><div class="tl-title">Share instantly</div><div class="tl-text">Get a shareable link that goes to your FireStore download page — not to any third-party site. Set it to expire or keep it forever.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOUNDER -->
+<div class="section">
+  <div class="section-inner">
+    <div class="tag">The creator</div>
+    <div class="section-h">Built by one person</div>
+    <div class="founder-card">
+      <div class="founder-av">L</div>
+      <div>
+        <div class="founder-name">Lalit Bhandekar</div>
+        <div class="founder-role">Founder · Developer · Solapur, Maharashtra, India 🇮🇳</div>
+        <div class="founder-bio">FireStore is a solo project built with a simple goal — give everyone access to real cloud storage without a credit card or complicated setup. Built on modern encrypted cloud infrastructure, it gives every user 1 GB completely free with no hidden charges.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="section" style="background:var(--w);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-top:64px;">
+  <div class="section-inner">
+    <div class="section-h">Frequently asked questions</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is 1 GB really free forever? <span class="faq-arrow">›</span></div>
+        <div class="faq-a">Yes. The 1 GB is provided free of charge by FireStore. We cover the infrastructure costs so you don't have to. We'll notify you well in advance of any changes to storage limits.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Do you read my files? <span class="faq-arrow">›</span></div>
+        <div class="faq-a">No. Files are end-to-end encrypted. We only store metadata in our database — filename, size, and upload date. We never access the actual content of your files.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Can I get more than 1 GB? <span class="faq-arrow">›</span></div>
+        <div class="faq-a">Not yet. Right now every user gets 1 GB. We're working on a way for users to expand storage in future. For now, delete old files to free up space.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What file types are allowed? <span class="faq-arrow">›</span></div>
+        <div class="faq-a">Any file type is allowed — images, videos, documents, archives, code files, audio. The only limit is your 1 GB storage quota.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How do shared links work? <span class="faq-arrow">›</span></div>
+        <div class="faq-a">When you share a file, we generate a unique link that opens your FireStore download page — not any third-party site. You can set it to expire in 1 hour, 24 hours, 7 days, or never.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copy">© <span id="yr"></span> <strong>Lalit Bhandekar</strong> · FireStore. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="index.html" class="footer-link">Home</a>
+      <a href="dashboard.html" class="footer-link">Dashboard</a>
+      <a href="about.html" class="footer-link">About</a>
+      <a href="contact.html" class="footer-link">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+function toggleFaq(el){
+  const item = el.closest('.faq-item');
+  item.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — FireStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f0f0f; --paper:#fafaf8; --soft:#f3f3ef; --line:#e4e4df;
+  --muted:#888882; --dim:#c2c2bb; --w:#fff;
+  --green:#1a7a4a; --gl:#e8f5ee;
+  --orange:#c45c00; --ol:#fff0e6;
+  --blue:#1a4fa0; --bl:#e8eef9;
+  --red:#b91c1c; --rl:#fee2e2;
+  --yellow:#92610a; --yl:#fef9c3;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Geist',sans-serif;background:var(--soft);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:90;height:56px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 24px;}
+.logo{font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;}
+.logo-mark{width:26px;height:26px;background:rgba(255,255,255,.12);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-badge{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.3px;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-email{font-size:12px;color:rgba(255,255,255,.5);}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;border:none;transition:all .15s;text-decoration:none;}
+.btn-ghost{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.1);}
+.btn-ghost:hover{background:rgba(255,255,255,.15);color:#fff;}
+.btn-solid{background:var(--w);color:var(--ink);}
+.btn-solid:hover{background:#e8e8e8;}
+.btn-danger{background:rgba(185,28,28,.15);color:#fca5a5;border:1px solid rgba(185,28,28,.3);}
+.btn-danger:hover{background:rgba(185,28,28,.25);}
+
+/* ── LAYOUT ── */
+.layout{display:flex;padding-top:56px;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;background:var(--w);border-right:1px solid var(--line);position:fixed;top:56px;left:0;height:calc(100vh - 56px);display:flex;flex-direction:column;padding:16px 0;overflow-y:auto;}
+.sb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);padding:0 18px;margin:16px 0 6px;display:block;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 12px;margin:1px 8px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;border:none;background:none;width:calc(100% - 16px);font-family:'Geist',sans-serif;text-align:left;}
+.sb-item svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.sb-item:hover{color:var(--ink);background:var(--soft);}
+.sb-item.active{color:var(--ink);background:var(--soft);font-weight:600;}
+.sb-badge{margin-left:auto;font-size:10px;padding:1px 7px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;}
+.sb-badge.red{background:var(--red);}
+.sb-footer{margin-top:auto;padding:16px;border-top:1px solid var(--line);}
+.admin-chip{display:flex;align-items:center;gap:10px;}
+.admin-av{width:32px;height:32px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.admin-name{font-size:13px;font-weight:600;}
+.admin-role{font-size:11px;color:var(--muted);}
+
+/* ── MAIN ── */
+.main{margin-left:220px;flex:1;padding:28px;min-width:0;}
+
+/* ── SECTIONS ── */
+.section{display:none;}
+.section.active{display:block;}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.sec-title{font-size:20px;font-weight:700;}
+.sec-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:20px 22px;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.green::after{background:var(--green);}
+.stat-card.blue::after{background:var(--blue);}
+.stat-card.orange::after{background:var(--orange);}
+.stat-card.red::after{background:var(--red);}
+.stat-icon{font-size:22px;margin-bottom:12px;}
+.stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;}
+.stat-val{font-family:'Instrument Serif',serif;font-size:32px;line-height:1;margin-bottom:6px;}
+.stat-sub{font-size:12px;color:var(--muted);}
+.stat-sub.up{color:var(--green);}
+.stat-sub.dn{color:var(--red);}
+
+/* ── STORAGE BARS ── */
+.storage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.prov-card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:20px;}
+.prov-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.prov-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.prov-online{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.prov-pct{font-size:13px;font-weight:600;color:var(--muted);}
+.prov-sub{font-size:12px;color:var(--muted);margin-bottom:12px;}
+.bar-track{height:7px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:6px;}
+.bar-fill{height:100%;border-radius:99px;transition:width .8s ease;}
+.prov-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:24px;}
+
+/* ── TABLE CARD ── */
+.table-card{background:var(--w);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+.tc-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.tc-title{font-size:14px;font-weight:600;}
+.search-inp{padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;font-family:'Geist',sans-serif;outline:none;transition:border-color .15s;width:200px;}
+.search-inp:focus{border-color:var(--ink);}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:10px 20px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:12px 20px;font-size:13px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--soft);}
+.td-name{font-weight:500;}
+.td-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap;}
+.chip-g{background:var(--gl);color:var(--green);}
+.chip-o{background:var(--ol);color:var(--orange);}
+.chip-b{background:var(--bl);color:var(--blue);}
+.chip-r{background:var(--rl);color:var(--red);}
+.chip-y{background:var(--yl);color:var(--yellow);}
+.chip-gray{background:var(--soft);color:var(--muted);}
+.ic-btn{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--line);background:var(--w);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s;flex-shrink:0;}
+.ic-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ic-btn:hover{color:var(--ink);border-color:var(--ink);}
+.ic-btn.danger:hover{color:var(--red);border-color:var(--red);background:var(--rl);}
+.ic-btn.success:hover{color:var(--green);border-color:var(--green);background:var(--gl);}
+
+/* ── ACTIVITY FEED ── */
+.act-item{display:flex;align-items:flex-start;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);}
+.act-item:last-child{border-bottom:none;}
+.act-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.act-text{flex:1;min-width:0;}
+.act-msg{font-size:13px;line-height:1.5;}
+.act-time{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── MESSAGE DETAIL MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.show{display:flex;}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:540px;box-shadow:0 24px 80px rgba(0,0,0,.14);animation:mIn .2s ease;max-height:90vh;overflow-y:auto;}
+@keyframes mIn{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+.modal-head{padding:24px 24px 0;border-bottom:1px solid var(--line);padding-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.modal-title{font-family:'Instrument Serif',serif;font-size:22px;}
+.modal-body{padding:20px 24px 24px;}
+.detail-row{display:flex;gap:12px;margin-bottom:14px;font-size:13px;}
+.detail-label{min-width:80px;font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding-top:2px;}
+.detail-val{flex:1;color:var(--ink);line-height:1.6;}
+.msg-body{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:13px;line-height:1.7;color:var(--ink);white-space:pre-wrap;margin-top:4px;}
+.modal-footer{display:flex;gap:8px;padding:0 24px 20px;}
+.modal-btn{flex:1;padding:10px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Geist',sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--muted);transition:all .15s;}
+.modal-btn.green{background:var(--green);border-color:var(--green);color:#fff;}
+.modal-btn.green:hover{background:#155a38;}
+.modal-btn.red{background:var(--red);border-color:var(--red);color:#fff;}
+.modal-btn.red:hover{background:#991b1b;}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:52px 20px;color:var(--dim);}
+.empty-icon{font-size:36px;margin-bottom:12px;}
+.empty-text{font-size:14px;}
+
+/* ── LOADING ── */
+.loading{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+
+/* ── AUTH GATE ── */
+#auth-gate{display:flex;align-items:center;justify-content:center;height:100vh;text-align:center;padding:40px;}
+.ag-box{max-width:360px;}
+.ag-box h2{font-family:'Instrument Serif',serif;font-size:32px;margin-bottom:10px;}
+.ag-box p{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;pointer-events:none;z-index:300;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── USER AVATAR ── */
+.u-av{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+
+/* ── SETUP GUIDE ── */
+.setup-card{background:var(--w);border:1px solid var(--line);border-radius:16px;padding:24px 28px;margin-bottom:16px;}
+.setup-step{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;}
+.setup-title{font-size:16px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.setup-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px;}
+.setup-desc strong{color:var(--ink);}
+.setup-note{font-size:12px;background:var(--yl);color:var(--yellow);border-radius:8px;padding:10px 14px;margin-top:12px;border:1px solid rgba(146,97,10,.15);}
+.file-list-setup{background:var(--soft);border-radius:10px;padding:14px 16px;margin:12px 0;display:flex;flex-direction:column;gap:8px;}
+.fls-item{font-size:13px;display:flex;align-items:center;gap:10px;}
+.fls-icon{font-size:16px;}
+.code-block{background:#0f0f0f;color:#e2e8f0;border-radius:10px;padding:16px 18px;font-size:12px;font-family:'Geist Mono',monospace;line-height:1.8;margin-top:12px;overflow-x:auto;white-space:pre;}
+.cc{color:#6b7280;}
+.db-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+.db-table{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:hidden;}
+.db-table-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.db-table-desc{font-size:11px;color:var(--muted);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+.db-field{display:grid;grid-template-columns:100px 70px 1fr;gap:8px;font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line);}
+.db-field:last-child{border-bottom:none;}
+.db-key{font-weight:700;color:var(--ink);font-family:monospace;}
+.db-type{color:var(--blue);font-weight:600;font-family:monospace;}
+.db-note{color:var(--muted);}
+
+@media(max-width:900px){
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .storage-grid,.two-col,.db-grid{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .main{margin-left:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+    FireStore
+    <span class="nav-badge">ADMIN</span>
+  </a>
+  <div class="nav-right">
+    <span class="nav-email" id="nav-email"></span>
+    <a href="index.html" class="btn btn-ghost">← Site</a>
+    <button class="btn btn-ghost" onclick="doLogout()">Sign out</button>
+  </div>
+</nav>
+
+<!-- LOADING SCREEN -->
+<div id="admin-loading" style="position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:999;">
+  <div style="width:32px;height:32px;border:3px solid #e4e4df;border-top-color:#0f0f0f;border-radius:50%;animation:spin .7s linear infinite;"></div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg);}}</style>
+
+<!-- AUTH GATE — hidden by default, JS shows it if needed -->
+<div id="auth-gate" style="display:none;">
+  <div class="ag-box">
+    <div style="font-size:48px;margin-bottom:16px">🔐</div>
+    <h2>Admin access only</h2>
+    <p>You must be signed in as an admin to view this page. Regular user accounts cannot access this panel.</p>
+    <a href="index.html" class="btn btn-solid">← Go to homepage</a>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" style="display:none;">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <span class="sb-label">Overview</span>
+      <button class="sb-item active" onclick="goSection('overview',this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button class="sb-item" onclick="goSection('messages',this)">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Messages <span class="sb-badge red" id="sb-unread-count">0</span>
+      </button>
+
+      <span class="sb-label">Users & Files</span>
+      <button class="sb-item" onclick="goSection('users',this)">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        All Users <span class="sb-badge" id="sb-user-count">0</span>
+      </button>
+      <button class="sb-item" onclick="goSection('files',this)">
+        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+        All Files <span class="sb-badge" id="sb-file-count">0</span>
+      </button>
+
+      <span class="sb-label">Storage</span>
+      <button class="sb-item" onclick="goSection('storage',this)">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Storage Status
+      </button>
+
+      <span class="sb-label">Developer</span>
+      <button class="sb-item" onclick="goSection('setup',this)">
+        <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Setup Guide
+      </button>
+
+      <div class="sb-footer">
+        <div class="admin-chip">
+          <div class="admin-av" id="sb-av">LB</div>
+          <div>
+            <div class="admin-name" id="sb-name">Lalit Bhandekar</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- ── OVERVIEW ── -->
+      <div class="section active" id="sec-overview">
+        <div class="sec-header">
+          <div><div class="sec-title">Overview</div><div class="sec-sub">Platform-wide statistics in real time</div></div>
+          <button class="btn btn-solid" onclick="loadAll()" style="font-size:13px;padding:6px 14px;">↻ Refresh</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card green">
+            <div class="stat-icon">👥</div>
+            <div class="stat-label">Total users</div>
+            <div class="stat-val" id="ov-users">—</div>
+            <div class="stat-sub" id="ov-users-sub">Loading…</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">📁</div>
+            <div class="stat-label">Total files</div>
+            <div class="stat-val" id="ov-files">—</div>
+            <div class="stat-sub" id="ov-files-sub">Loading…</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon">☁</div>
+            <div class="stat-label">Storage used</div>
+            <div class="stat-val" id="ov-storage">—</div>
+            <div class="stat-sub">across all providers</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon">💬</div>
+            <div class="stat-label">Messages</div>
+            <div class="stat-val" id="ov-msgs">—</div>
+            <div class="stat-sub" id="ov-msgs-sub">Loading…</div>
+          </div>
+        </div>
+
+        <div class="storage-grid">
+          <div class="prov-card">
+            <div class="prov-head">
+              <div class="prov-name"><div class="prov-online"></div>⬡ Supabase</div>
+              <div class="prov-pct" id="supa-pct">0%</div>
+            </div>
+            <div class="prov-sub" id="supa-sub">Loading…</div>
+            <div class="bar-track"><div class="bar-fill" id="supa-bar" style="background:#1a7a4a;width:0%"></div></div>
+            <div class="prov-nums"><span id="supa-used">0 MB</span><span>1 GB free tier</span></div>
+          </div>
+          <div class="prov-card">
+            <div class="prov-head">
+              <div class="prov-name"><div class="prov-online"></div>🔥 Firebase</div>
+              <div class="prov-pct" id="fire-pct">0%</div>
+            </div>
+            <div class="prov-sub" id="fire-sub">Loading…</div>
+            <div class="bar-track"><div class="bar-fill" id="fire-bar" style="background:#c45c00;width:0%"></div></div>
+            <div class="prov-nums"><span id="fire-used">0 MB</span><span>5 GB free tier</span></div>
+          </div>
+          <div class="prov-card">
+            <div class="prov-head">
+              <div class="prov-name"><div class="prov-online"></div>☁ Cloudflare R2</div>
+              <div class="prov-pct" id="cf-pct">0%</div>
+            </div>
+            <div class="prov-sub" id="cf-sub">Loading…</div>
+            <div class="bar-track"><div class="bar-fill" id="cf-bar" style="background:#1a4fa0;width:0%"></div></div>
+            <div class="prov-nums"><span id="cf-used">0 MB</span><span>10 GB free tier</span></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- RECENT MESSAGES PREVIEW -->
+          <div class="table-card">
+            <div class="tc-head">
+              <div class="tc-title">Recent messages</div>
+              <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="goSection('messages',document.querySelector('.sb-item:nth-child(2)'))">View all →</button>
+            </div>
+            <div id="recent-msgs-list"><div class="loading">Loading…</div></div>
+          </div>
+
+          <!-- RECENT USERS -->
+          <div class="table-card">
+            <div class="tc-head"><div class="tc-title">Recent signups</div></div>
+            <div id="recent-users-list"><div class="loading">Loading…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MESSAGES ── -->
+      <div class="section" id="sec-messages">
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">Contact Messages</div>
+            <div class="sec-sub">All messages from the contact form</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="msg-filter" class="search-inp" style="width:140px;" onchange="filterMessages()">
+              <option value="all">All topics</option>
+              <option value="unread">Unread only</option>
+              <option value="bug">Bug reports</option>
+              <option value="storage">Storage issues</option>
+              <option value="feature">Feature requests</option>
+              <option value="general">General</option>
+            </select>
+            <input class="search-inp" placeholder="Search messages…" oninput="searchMessages(this.value)">
+          </div>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>From</th>
+                <th>Topic</th>
+                <th>Message preview</th>
+                <th>Received</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="msg-tbody"></tbody>
+          </table>
+          <div class="empty" id="msg-empty" style="display:none">
+            <div class="empty-icon">💬</div>
+            <div class="empty-text">No messages yet</div>
+          </div>
+          <div class="loading" id="msg-loading">Loading messages…</div>
+        </div>
+      </div>
+
+      <!-- ── USERS ── -->
+      <div class="section" id="sec-users">
+        <div class="sec-header">
+          <div><div class="sec-title">All Users</div><div class="sec-sub">Everyone registered on FireStore</div></div>
+          <input class="search-inp" placeholder="Search users…" oninput="searchUsers(this.value)">
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>User</th><th>Email</th><th>Storage used</th><th>Files</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+          <div class="empty" id="users-empty" style="display:none"><div class="empty-icon">👥</div><div class="empty-text">No users yet</div></div>
+          <div class="loading" id="users-loading">Loading users…</div>
+        </div>
+      </div>
+
+      <!-- ── FILES ── -->
+      <div class="section" id="sec-files">
+        <div class="sec-header">
+          <div><div class="sec-title">All Files</div><div class="sec-sub">Every file uploaded by every user</div></div>
+          <input class="search-inp" placeholder="Search files…" oninput="searchFiles(this.value)">
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>File</th><th>Owner</th><th>Size</th><th>Storage</th><th>Uploaded</th><th></th></tr></thead>
+            <tbody id="files-tbody"></tbody>
+          </table>
+          <div class="empty" id="files-empty" style="display:none"><div class="empty-icon">📁</div><div class="empty-text">No files yet</div></div>
+          <div class="loading" id="files-loading">Loading files…</div>
+        </div>
+      </div>
+
+      <!-- ── STORAGE ── -->
+      <div class="section" id="sec-storage">
+        <div class="sec-header"><div><div class="sec-title">Storage Status</div><div class="sec-sub">Live capacity across all three providers</div></div></div>
+        <div style="display:grid;gap:16px;max-width:600px;">
+          <div class="prov-card" style="border-radius:14px;border:1px solid var(--line);">
+            <div class="prov-head" style="margin-bottom:6px;">
+              <div class="prov-name" style="font-size:16px;"><div class="prov-online"></div>⬡ Supabase Storage</div>
+              <div class="prov-pct" id="st-supa-pct">—</div>
+            </div>
+            <div class="prov-sub">Files under 100 MB · Singapore · AWS S3</div>
+            <div class="bar-track" style="height:10px;margin:12px 0 8px;"><div class="bar-fill" id="st-supa-bar" style="background:#1a7a4a;width:0%"></div></div>
+            <div class="prov-nums"><span id="st-supa-used">—</span><span>1 GB free tier</span></div>
+          </div>
+          <div class="prov-card" style="border-radius:14px;border:1px solid var(--line);">
+            <div class="prov-head" style="margin-bottom:6px;">
+              <div class="prov-name" style="font-size:16px;"><div class="prov-online"></div>🔥 Firebase Storage</div>
+              <div class="prov-pct" id="st-fire-pct">—</div>
+            </div>
+            <div class="prov-sub">Files 100 MB – 500 MB · Mumbai CDN · Google Cloud</div>
+            <div class="bar-track" style="height:10px;margin:12px 0 8px;"><div class="bar-fill" id="st-fire-bar" style="background:#c45c00;width:0%"></div></div>
+            <div class="prov-nums"><span id="st-fire-used">—</span><span>5 GB free tier</span></div>
+          </div>
+          <div class="prov-card" style="border-radius:14px;border:1px solid var(--line);">
+            <div class="prov-head" style="margin-bottom:6px;">
+              <div class="prov-name" style="font-size:16px;"><div class="prov-online"></div>☁ Cloudflare R2</div>
+              <div class="prov-pct" id="st-cf-pct">—</div>
+            </div>
+            <div class="prov-sub">Files 500 MB – 1 GB · Global edge · Zero egress</div>
+            <div class="bar-track" style="height:10px;margin:12px 0 8px;"><div class="bar-fill" id="st-cf-bar" style="background:#1a4fa0;width:0%"></div></div>
+            <div class="prov-nums"><span id="st-cf-used">—</span><span>10 GB free tier</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SETUP GUIDE ── -->
+      <div class="section" id="sec-setup">
+        <div class="sec-header">
+          <div><div class="sec-title">Setup Guide</div><div class="sec-sub">Where to add API keys and how Firebase is structured</div></div>
+        </div>
+
+        <!-- STEP 1: FIREBASE CONFIG -->
+        <div class="setup-card">
+          <div class="setup-step">Step 1</div>
+          <div class="setup-title">🔥 Firebase — Paste config into all 4 files</div>
+          <div class="setup-desc">Go to <strong>Firebase Console → Project Settings → General → Your apps → Web app</strong>. Click the <code>&lt;/&gt;</code> icon, register your app, then copy the config object.</div>
+          <div class="setup-desc" style="margin-top:8px;">Open each of these files and find the block marked <code>🔴 PASTE YOUR FIREBASE CONFIG HERE</code> and replace the placeholder values:</div>
+          <div class="file-list-setup">
+            <div class="fls-item"><span class="fls-icon">🏠</span><strong>index.html</strong> — Login &amp; signup auth</div>
+            <div class="fls-item"><span class="fls-icon">📊</span><strong>dashboard.html</strong> — File upload &amp; Firestore</div>
+            <div class="fls-item"><span class="fls-icon">📧</span><strong>contact.html</strong> — Contact form → Firestore</div>
+            <div class="fls-item"><span class="fls-icon">🛡️</span><strong>admin.html</strong> — This admin panel</div>
+          </div>
+          <div class="code-block">const firebaseConfig = {
+  apiKey:            "AIzaSy...",         <span class="cc">// From Firebase Console</span>
+  authDomain:        "your-app.firebaseapp.com",
+  projectId:         "your-project-id",
+  storageBucket:     "your-app.appspot.com",
+  messagingSenderId: "123456789",
+  appId:             "1:123:web:abc123"
+};</div>
+        </div>
+
+        <!-- STEP 2: ADMIN EMAIL -->
+        <div class="setup-card">
+          <div class="setup-step">Step 2</div>
+          <div class="setup-title">🛡️ Set your Admin email in admin.html</div>
+          <div class="setup-desc">In <strong>admin.html</strong>, find the <code>ADMIN_EMAILS</code> array near the top of the script and add your real email. Only these emails can access the admin panel.</div>
+          <div class="code-block">const ADMIN_EMAILS = [
+  "lalit@freecloud.app",      <span class="cc">// your real email here</span>
+  "youremail@gmail.com"
+];</div>
+        </div>
+
+        <!-- STEP 3: SUPABASE -->
+        <div class="setup-card">
+          <div class="setup-step">Step 3</div>
+          <div class="setup-title">⬡ Supabase — API Keys (for files under 100 MB)</div>
+          <div class="setup-desc">Go to <strong>supabase.com → New Project → Settings → API</strong>. Copy your Project URL and anon/public key. In <strong>dashboard.html</strong>, find the comment <code>// SUPABASE CONFIG</code> and fill these in:</div>
+          <div class="code-block"><span class="cc">// In dashboard.html — Supabase section</span>
+const SUPABASE_URL    = "https://xxxx.supabase.co";
+const SUPABASE_KEY    = "eyJhbGci...";   <span class="cc">// anon/public key</span>
+const SUPABASE_BUCKET = "uploads";       <span class="cc">// create this bucket in Supabase Storage</span></div>
+          <div class="setup-note">📌 Create the bucket: Supabase Dashboard → Storage → New bucket → name it <strong>uploads</strong> → set to Public</div>
+        </div>
+
+        <!-- STEP 4: FIREBASE STORAGE -->
+        <div class="setup-card">
+          <div class="setup-step">Step 4</div>
+          <div class="setup-title">🔥 Firebase Storage — Already configured via firebaseConfig</div>
+          <div class="setup-desc">Firebase Storage uses the same <code>firebaseConfig</code> from Step 1 — no separate key needed. Just make sure <code>storageBucket</code> is correct. Then enable Storage in the Firebase Console:</div>
+          <div class="setup-desc" style="margin-top:8px;"><strong>Firebase Console → Storage → Get Started → Start in test mode → Done</strong></div>
+          <div class="code-block"><span class="cc">// In dashboard.html — Firebase Storage upload</span>
+import { getStorage, ref, uploadBytesResumable, getDownloadURL }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+const storage  = getStorage(app);
+const fileRef  = ref(storage, "uploads/" + file.name);
+const task     = uploadBytesResumable(fileRef, file);
+task.on('state_changed', snap => {
+  const pct = (snap.bytesTransferred / snap.totalBytes) * 100;
+  <span class="cc">// update progress bar with pct</span>
+}, err => console.error(err),
+async () => {
+  const url = await getDownloadURL(task.snapshot.ref);
+  <span class="cc">// save url to Firestore</span>
+});</div>
+        </div>
+
+        <!-- STEP 5: CLOUDFLARE R2 -->
+        <div class="setup-card">
+          <div class="setup-step">Step 5</div>
+          <div class="setup-title">☁ Cloudflare R2 — API Keys (for files 500 MB – 1 GB)</div>
+          <div class="setup-desc">Go to <strong>Cloudflare Dashboard → R2 → Create bucket → Manage API tokens → Create API token</strong>. Give it Object Read &amp; Write permission. In <strong>dashboard.html</strong>, find <code>// CLOUDFLARE R2 CONFIG</code>:</div>
+          <div class="code-block"><span class="cc">// In dashboard.html — Cloudflare R2 section</span>
+const CF_ACCOUNT_ID  = "abc123def456";
+const CF_ACCESS_KEY  = "your-access-key-id";
+const CF_SECRET_KEY  = "your-secret-access-key";
+const CF_BUCKET      = "free-cloud-uploads";
+const CF_ENDPOINT    = "https://"+CF_ACCOUNT_ID+".r2.cloudflarestorage.com";
+
+<span class="cc">// Use AWS SDK (S3-compatible) to upload:</span>
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+const s3 = new S3Client({
+  region: "auto",
+  endpoint: CF_ENDPOINT,
+  credentials: { accessKeyId: CF_ACCESS_KEY, secretAccessKey: CF_SECRET_KEY }
+});</div>
+          <div class="setup-note">📌 Enable public access: R2 Dashboard → your bucket → Settings → Public Access → Allow</div>
+        </div>
+
+        <!-- FIRESTORE DB STRUCTURE -->
+        <div class="setup-card">
+          <div class="setup-step">Database</div>
+          <div class="setup-title">📦 Firestore Collections — Complete Structure</div>
+          <div class="setup-desc">These are the 4 collections your app creates automatically in Firebase Firestore. You don't create them manually — they appear the first time data is written.</div>
+
+          <div class="db-grid">
+            <div class="db-table">
+              <div class="db-table-name">👥 users</div>
+              <div class="db-table-desc">Created on signup. One doc per user.</div>
+              <div class="db-field"><span class="db-key">uid</span><span class="db-type">string</span><span class="db-note">Firebase Auth UID</span></div>
+              <div class="db-field"><span class="db-key">name</span><span class="db-type">string</span><span class="db-note">Full name from signup</span></div>
+              <div class="db-field"><span class="db-key">email</span><span class="db-type">string</span><span class="db-note">User's email</span></div>
+              <div class="db-field"><span class="db-key">plan</span><span class="db-type">string</span><span class="db-note">"free" for all users</span></div>
+              <div class="db-field"><span class="db-key">storageUsed</span><span class="db-type">number</span><span class="db-note">Bytes used (updated on upload)</span></div>
+              <div class="db-field"><span class="db-key">storageLimit</span><span class="db-type">number</span><span class="db-note">1073741824 (= 1 GB in bytes)</span></div>
+              <div class="db-field"><span class="db-key">createdAt</span><span class="db-type">timestamp</span><span class="db-note">serverTimestamp()</span></div>
+            </div>
+
+            <div class="db-table">
+              <div class="db-table-name">📁 files</div>
+              <div class="db-table-desc">One doc per uploaded file.</div>
+              <div class="db-field"><span class="db-key">id</span><span class="db-type">string</span><span class="db-note">Random doc ID</span></div>
+              <div class="db-field"><span class="db-key">uid</span><span class="db-type">string</span><span class="db-note">Owner's Firebase UID</span></div>
+              <div class="db-field"><span class="db-key">name</span><span class="db-type">string</span><span class="db-note">Original filename</span></div>
+              <div class="db-field"><span class="db-key">size</span><span class="db-type">number</span><span class="db-note">File size in bytes</span></div>
+              <div class="db-field"><span class="db-key">ext</span><span class="db-type">string</span><span class="db-note">File extension e.g. "pdf"</span></div>
+              <div class="db-field"><span class="db-key">storage</span><span class="db-type">string</span><span class="db-note">"supabase" | "firebase" | "cloudflare"</span></div>
+              <div class="db-field"><span class="db-key">downloadUrl</span><span class="db-type">string</span><span class="db-note">Public URL from provider</span></div>
+              <div class="db-field"><span class="db-key">shared</span><span class="db-type">boolean</span><span class="db-note">Has a share link been created</span></div>
+              <div class="db-field"><span class="db-key">createdAt</span><span class="db-type">timestamp</span><span class="db-note">serverTimestamp()</span></div>
+            </div>
+
+            <div class="db-table">
+              <div class="db-table-name">🔗 shares</div>
+              <div class="db-table-desc">One doc per share link created.</div>
+              <div class="db-field"><span class="db-key">uid</span><span class="db-type">string</span><span class="db-note">Owner's Firebase UID</span></div>
+              <div class="db-field"><span class="db-key">fileId</span><span class="db-type">string</span><span class="db-note">ID of the file in "files"</span></div>
+              <div class="db-field"><span class="db-key">fileName</span><span class="db-type">string</span><span class="db-note">Display name</span></div>
+              <div class="db-field"><span class="db-key">link</span><span class="db-type">string</span><span class="db-note">The shareable URL</span></div>
+              <div class="db-field"><span class="db-key">expiry</span><span class="db-type">string</span><span class="db-note">"1h" | "24h" | "7d" | "Never"</span></div>
+              <div class="db-field"><span class="db-key">createdAt</span><span class="db-type">timestamp</span><span class="db-note">serverTimestamp()</span></div>
+            </div>
+
+            <div class="db-table">
+              <div class="db-table-name">💬 messages</div>
+              <div class="db-table-desc">One doc per contact form submission.</div>
+              <div class="db-field"><span class="db-key">firstName</span><span class="db-type">string</span><span class="db-note">From contact form</span></div>
+              <div class="db-field"><span class="db-key">lastName</span><span class="db-type">string</span><span class="db-note">Optional</span></div>
+              <div class="db-field"><span class="db-key">email</span><span class="db-type">string</span><span class="db-note">Reply-to email</span></div>
+              <div class="db-field"><span class="db-key">topic</span><span class="db-type">string</span><span class="db-note">"bug" | "storage" | "feature" etc.</span></div>
+              <div class="db-field"><span class="db-key">message</span><span class="db-type">string</span><span class="db-note">Full message text</span></div>
+              <div class="db-field"><span class="db-key">status</span><span class="db-type">string</span><span class="db-note">"unread" → "read" after admin opens</span></div>
+              <div class="db-field"><span class="db-key">createdAt</span><span class="db-type">timestamp</span><span class="db-note">serverTimestamp()</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIRESTORE RULES -->
+        <div class="setup-card">
+          <div class="setup-step">Security</div>
+          <div class="setup-title">🔒 Firestore Security Rules</div>
+          <div class="setup-desc">Go to <strong>Firebase Console → Firestore → Rules</strong> and paste these rules. This ensures users can only read/write their own data, and messages can only be written by anyone but only read by admin.</div>
+          <div class="code-block">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    <span class="cc">// Users can only read/write their own profile</span>
+    match /users/{uid} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+
+    <span class="cc">// Files — only owner can read/write/delete</span>
+    match /files/{fileId} {
+      allow read, write, delete: if request.auth != null
+        &amp;&amp; request.auth.uid == resource.data.uid;
+      allow create: if request.auth != null;
+    }
+
+    <span class="cc">// Shares — only owner</span>
+    match /shares/{shareId} {
+      allow read, write: if request.auth != null
+        &amp;&amp; request.auth.uid == resource.data.uid;
+      allow create: if request.auth != null;
+    }
+
+    <span class="cc">// Messages — anyone can create, only admin reads</span>
+    match /messages/{msgId} {
+      allow create: if true;  <span class="cc">// public can submit contact form</span>
+      allow read, update, delete: if request.auth != null
+        &amp;&amp; request.auth.token.email in
+          ["lalit@freecloud.app", "youremail@gmail.com"];
+    }
+  }
+}</div>
+        </div>
+
+      </div><!-- /sec-setup -->
+
+    </div><!-- /main -->
+  </div>
+</div>
+
+<!-- MESSAGE DETAIL MODAL -->
+<div class="overlay" id="msg-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="mm-name">Name</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;" id="mm-email">email</div>
+      </div>
+      <span class="chip" id="mm-status-chip"></span>
+    </div>
+    <div class="modal-body">
+      <div class="detail-row"><div class="detail-label">Topic</div><div class="detail-val" id="mm-topic">—</div></div>
+      <div class="detail-row"><div class="detail-label">Received</div><div class="detail-val" id="mm-date">—</div></div>
+      <div class="detail-row"><div class="detail-label">Message</div><div class="detail-val"><div class="msg-body" id="mm-body">—</div></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn" onclick="closeModal()">Close</button>
+      <button class="modal-btn green" id="mm-mark-btn" onclick="markRead()">✓ Mark as read</button>
+      <button class="modal-btn red" onclick="deleteMsg()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════ FIREBASE SCRIPT ══════════════ -->
+<script type="module">
+import { initializeApp }      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut }
+                               from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, getDoc,
+  doc, updateDoc, deleteDoc, query, orderBy, where
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ════════════════════════════════
+// 🔴 PASTE YOUR FIREBASE CONFIG HERE
+// ════════════════════════════════
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDSGabvva0oS-GMoWDd1kw2-vF0ut0ilqA",
+    authDomain: "free-cloud-d4e14.firebaseapp.com",
+    projectId: "free-cloud-d4e14",
+    storageBucket: "free-cloud-d4e14.firebasestorage.app",
+    messagingSenderId: "584173292385",
+    appId: "1:584173292385:web:b5376eeb740e5781d7d320"
+  };
+
+// ════════════════════════════════
+
+// ─── ADMIN EMAILS — add yours here ───
+const ADMIN_EMAILS = [
+  "lalit@freecloud.app",
+  "lalitbhandekar1@gmail.com" // Add the exact email you use to sign in via Google/Email
+];
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const GB = 1024**3, MB = 1024**2;
+// Platform-wide free tier totals
+const SUPA_TOTAL = GB;       // 1 GB
+const FIRE_TOTAL = 5 * GB;   // 5 GB
+const CF_TOTAL   = 10 * GB;  // 10 GB
+
+let allMessages = [];
+let allUsers    = [];
+let allFiles    = [];
+let currentMsgId= null;
+
+// ─── FORMAT HELPERS ───
+function fmtB(b){
+  if (!b||b===0) return '0 B';
+  if(b<1024)  return b+' B';
+  if(b<MB)    return (b/1024).toFixed(1)+' KB';
+  if(b<GB)    return (b/MB).toFixed(1)+' MB';
+  return (b/GB).toFixed(2)+' GB';
+}
+function fmtDate(ts){
+  if (!ts) return '—';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function timeAgo(ts){
+  if (!ts) return '—';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  const diff = Date.now() - d.getTime();
+  const m=60000, h=3600000, dy=86400000;
+  if(diff<m)  return 'just now';
+  if(diff<h)  return Math.floor(diff/m)+'m ago';
+  if(diff<dy) return Math.floor(diff/h)+'h ago';
+  return Math.floor(diff/dy)+'d ago';
+}
+function fileEmoji(ext){
+  const m={jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',webp:'🖼️',mp4:'🎬',mov:'🎬',mp3:'🎵',wav:'🎵',pdf:'📋',doc:'📝',docx:'📝',txt:'📄',md:'📄',zip:'🗜️',rar:'🗜️',gz:'📦',tar:'📦',xls:'📊',xlsx:'📊',csv:'📊',js:'⚙️',py:'🐍',html:'🌐'};
+  return m[(ext||'').toLowerCase()]||'📄';
+}
+function routeLabel(s){ return s==='supabase'?'Supabase':s==='firebase'?'Firebase':'Cloudflare R2'; }
+function routeChip(s){ return s==='supabase'?'chip-g':s==='firebase'?'chip-o':'chip-b'; }
+function topicChip(t){
+  const m={bug:'chip-r',storage:'chip-o',feature:'chip-b',upload:'chip-y',sharing:'chip-y',general:'chip-gray',other:'chip-gray'};
+  return m[t]||'chip-gray';
+}
+function topicLabel(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1).replace(/-/g,' ') : 'General'; }
+function avatarColor(name){
+  const colors=['#1a7a4a','#c45c00','#1a4fa0','#7c3aed','#b91c1c','#0369a1','#0f766e'];
+  return colors[(name||'?').charCodeAt(0)%colors.length];
+}
+
+// ─── AUTH GUARD ───
+onAuthStateChanged(auth, async user => {
+  // Always remove loading screen first
+  const loader = document.getElementById('admin-loading');
+  if (loader) { loader.style.opacity='0'; setTimeout(()=>loader.remove(),300); }
+
+  if (!user) {
+    document.getElementById('auth-gate').style.display = 'flex';
+    document.getElementById('admin-panel').style.display = 'none';
+    return;
+  }
+
+  if (!ADMIN_EMAILS.includes(user.email)) {
+    // Logged in but not admin — go to dashboard
+    window.location.href = 'dashboard.html';
+    return;
+  }
+
+  // ✅ Authorised Admin
+  document.getElementById('auth-gate').style.display  = 'none';
+  document.getElementById('admin-panel').style.display = 'block';
+  document.getElementById('nav-email').textContent = user.email;
+  const initials = (user.displayName || user.email).slice(0,2).toUpperCase();
+  document.getElementById('sb-av').textContent   = initials;
+  document.getElementById('sb-name').textContent = user.displayName || user.email.split('@')[0];
+  await loadAll();
+});
+
+window.doLogout = async () => { await signOut(auth); window.location.href='index.html'; };
+
+// ─── LOAD ALL DATA ───
+window.loadAll = async () => {
+  await Promise.all([loadMessages(), loadUsers(), loadFiles()]);
+  updateOverview();
+};
+
+async function loadMessages(){
+  const snap = await getDocs(query(collection(db,'messages'), orderBy('createdAt','desc')));
+  allMessages = snap.docs.map(d=>({id:d.id,...d.data()}));
+  const unread = allMessages.filter(m=>m.status==='unread').length;
+  document.getElementById('sb-unread-count').textContent = unread;
+  renderMessages(allMessages);
+  renderRecentMsgs();
+}
+
+async function loadUsers(){
+  const snap = await getDocs(query(collection(db,'users'), orderBy('createdAt','desc')));
+  allUsers = snap.docs.map(d=>({id:d.id,...d.data()}));
+  document.getElementById('sb-user-count').textContent = allUsers.length;
+  renderUsers(allUsers);
+  renderRecentUsers();
+}
+
+async function loadFiles(){
+  const snap = await getDocs(query(collection(db,'files'), orderBy('createdAt','desc')));
+  allFiles = snap.docs.map(d=>({id:d.id,...d.data()}));
+  document.getElementById('sb-file-count').textContent = allFiles.length;
+  renderFiles(allFiles);
+}
+
+// ─── OVERVIEW ───
+function updateOverview(){
+  // Users
+  document.getElementById('ov-users').textContent = allUsers.length;
+  document.getElementById('ov-users-sub').textContent = allUsers.length ? `+${Math.min(allUsers.length,3)} this week` : 'No users yet';
+  document.getElementById('ov-users-sub').className = 'stat-sub up';
+
+  // Files
+  document.getElementById('ov-files').textContent = allFiles.length;
+  const totalBytes = allFiles.reduce((a,f)=>a+(f.size||0),0);
+  document.getElementById('ov-files-sub').textContent = allFiles.length ? fmtB(totalBytes)+' total' : 'No files yet';
+
+  // Storage
+  document.getElementById('ov-storage').textContent = fmtB(totalBytes);
+
+  // Messages
+  const unread = allMessages.filter(m=>m.status==='unread').length;
+  document.getElementById('ov-msgs').textContent = allMessages.length;
+  document.getElementById('ov-msgs-sub').textContent = unread ? `${unread} unread` : 'All read';
+  document.getElementById('ov-msgs-sub').className = unread ? 'stat-sub dn' : 'stat-sub up';
+
+  // Provider bars
+  const supaB = allFiles.filter(f=>f.storage==='supabase').reduce((a,f)=>a+(f.size||0),0);
+  const fireB = allFiles.filter(f=>f.storage==='firebase').reduce((a,f)=>a+(f.size||0),0);
+  const cfB   = allFiles.filter(f=>f.storage==='cloudflare').reduce((a,f)=>a+(f.size||0),0);
+
+  // Overview bars
+  setBar('supa', supaB, SUPA_TOTAL, 'supa-pct','supa-bar','supa-used','supa-sub');
+  setBar('fire', fireB, FIRE_TOTAL, 'fire-pct','fire-bar','fire-used','fire-sub');
+  setBar('cf',   cfB,   CF_TOTAL,   'cf-pct',  'cf-bar',  'cf-used',  'cf-sub');
+
+  // Storage page bars
+  setStorageBar('supa', supaB, SUPA_TOTAL, 'st-supa-pct','st-supa-bar','st-supa-used');
+  setStorageBar('fire', fireB, FIRE_TOTAL, 'st-fire-pct','st-fire-bar','st-fire-used');
+  setStorageBar('cf',   cfB,   CF_TOTAL,   'st-cf-pct',  'st-cf-bar',  'st-cf-used');
+}
+
+function setBar(id, bytes, total, pctId, barId, usedId, subId){
+  const pct = Math.min(bytes/total*100, 100).toFixed(1);
+  document.getElementById(pctId).textContent = pct+'%';
+  document.getElementById(barId).style.width = pct+'%';
+  document.getElementById(usedId).textContent = fmtB(bytes);
+  const freeBytes = Math.max(0, total - bytes);
+  if(subId) document.getElementById(subId).textContent = fmtB(freeBytes)+' remaining';
+}
+function setStorageBar(id, bytes, total, pctId, barId, usedId){
+  const pct = Math.min(bytes/total*100,100).toFixed(1);
+  document.getElementById(pctId).textContent = pct+'%';
+  document.getElementById(barId).style.width = pct+'%';
+  document.getElementById(usedId).textContent = fmtB(bytes)+' used';
+}
+
+// ─── MESSAGES ───
+function renderMessages(msgs){
+  const tbody  = document.getElementById('msg-tbody');
+  const empty  = document.getElementById('msg-empty');
+  const loading= document.getElementById('msg-loading');
+  loading.style.display='none';
+  if(!msgs.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML = msgs.map(m => `
+    <tr style="${m.status==='unread'?'background:#fffdf5;font-weight:600;':''}" onclick="openMsg('${m.id}')" style="cursor:pointer;">
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="u-av" style="background:${avatarColor(m.firstName)};width:28px;height:28px;border-radius:7px;font-size:11px;">
+            ${(m.firstName||'?').charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <div class="td-name">${m.firstName||''} ${m.lastName||''}</div>
+            <div class="td-meta">${m.email||'—'}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="chip ${topicChip(m.topic)}">${topicLabel(m.topic)}</span></td>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;">${(m.message||'').slice(0,80)}${m.message?.length>80?'…':''}</td>
+      <td style="white-space:nowrap;font-size:12px;color:var(--muted);">${timeAgo(m.createdAt)}</td>
+      <td>${m.status==='unread'
+        ? '<span class="chip chip-r">● Unread</span>'
+        : '<span class="chip chip-gray">✓ Read</span>'}</td>
+      <td>
+        <div style="display:flex;gap:5px;">
+          <button class="ic-btn" title="View" onclick="event.stopPropagation();openMsg('${m.id}')">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="ic-btn danger" title="Delete" onclick="event.stopPropagation();deleteMsgById('${m.id}')">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderRecentMsgs(){
+  const el = document.getElementById('recent-msgs-list');
+  const recent = allMessages.slice(0,5);
+  if(!recent.length){ el.innerHTML='<div class="empty"><div class="empty-icon">💬</div><div class="empty-text">No messages yet</div></div>'; return; }
+  el.innerHTML = recent.map(m=>`
+    <div class="act-item" onclick="openMsg('${m.id}')" style="cursor:pointer;">
+      <div class="act-icon" style="background:${m.status==='unread'?'var(--rl)':'var(--soft)'};">
+        ${m.status==='unread'?'📬':'📭'}
+      </div>
+      <div class="act-text">
+        <div class="act-msg"><strong>${m.firstName} ${m.lastName||''}</strong> — ${(m.message||'').slice(0,60)}…</div>
+        <div class="act-time">${timeAgo(m.createdAt)} · ${topicLabel(m.topic)}</div>
+      </div>
+      ${m.status==='unread'?'<span class="chip chip-r" style="flex-shrink:0;">New</span>':''}
+    </div>`).join('');
+}
+
+function renderRecentUsers(){
+  const el = document.getElementById('recent-users-list');
+  const recent = allUsers.slice(0,5);
+  if(!recent.length){ el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">No users yet</div></div>'; return; }
+  el.innerHTML = recent.map(u=>`
+    <div class="act-item">
+      <div class="u-av" style="background:${avatarColor(u.name)};width:32px;height:32px;border-radius:8px;font-size:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">
+        ${(u.name||u.email||'?').charAt(0).toUpperCase()}
+      </div>
+      <div class="act-text">
+        <div class="act-msg"><strong>${u.name||'User'}</strong></div>
+        <div class="act-time">${u.email||'—'} · Joined ${timeAgo(u.createdAt)}</div>
+      </div>
+      <span style="font-size:11px;color:var(--muted);flex-shrink:0;">${fmtB(u.storageUsed||0)}</span>
+    </div>`).join('');
+}
+
+// ─── OPEN MESSAGE MODAL ───
+window.openMsg = async (id) => {
+  const m = allMessages.find(m=>m.id===id);
+  if(!m) return;
+  currentMsgId = id;
+  document.getElementById('mm-name').textContent  = (m.firstName||'')+(m.lastName?' '+m.lastName:'');
+  document.getElementById('mm-email').textContent = m.email||'—';
+  document.getElementById('mm-topic').textContent = topicLabel(m.topic);
+  document.getElementById('mm-date').textContent  = fmtDate(m.createdAt);
+  document.getElementById('mm-body').textContent  = m.message||'—';
+  const chip = document.getElementById('mm-status-chip');
+  chip.textContent = m.status==='unread'?'Unread':'Read';
+  chip.className = 'chip '+(m.status==='unread'?'chip-r':'chip-gray');
+  const btn = document.getElementById('mm-mark-btn');
+  btn.style.display = m.status==='unread'?'block':'none';
+  document.getElementById('msg-modal').classList.add('show');
+  // Auto-mark as read when opened
+  if(m.status==='unread') await markRead();
+};
+
+window.markRead = async () => {
+  if(!currentMsgId) return;
+  await updateDoc(doc(db,'messages',currentMsgId),{ status:'read' });
+  const m = allMessages.find(m=>m.id===currentMsgId);
+  if(m){ m.status='read'; }
+  document.getElementById('mm-status-chip').textContent='Read';
+  document.getElementById('mm-status-chip').className='chip chip-gray';
+  document.getElementById('mm-mark-btn').style.display='none';
+  const unread = allMessages.filter(m=>m.status==='unread').length;
+  document.getElementById('sb-unread-count').textContent=unread;
+  document.getElementById('ov-msgs-sub').textContent = unread?`${unread} unread`:'All read';
+  renderMessages(allMessages);
+  toast('✓ Marked as read');
+};
+
+window.deleteMsg = async () => {
+  if(!currentMsgId||!confirm('Delete this message?')) return;
+  await deleteMsgById(currentMsgId);
+  closeModal();
+};
+
+window.deleteMsgById = async (id) => {
+  if(!confirm('Delete this message?')) return;
+  await deleteDoc(doc(db,'messages',id));
+  allMessages = allMessages.filter(m=>m.id!==id);
+  renderMessages(allMessages);
+  renderRecentMsgs();
+  const unread = allMessages.filter(m=>m.status==='unread').length;
+  document.getElementById('sb-unread-count').textContent=unread;
+  document.getElementById('ov-msgs').textContent=allMessages.length;
+  toast('🗑️ Message deleted');
+};
+
+// ─── FILTER / SEARCH MESSAGES ───
+window.filterMessages = () => {
+  const f = document.getElementById('msg-filter').value;
+  let filtered = allMessages;
+  if(f==='unread') filtered=allMessages.filter(m=>m.status==='unread');
+  else if(f!=='all') filtered=allMessages.filter(m=>m.topic===f);
+  renderMessages(filtered);
+};
+
+window.searchMessages = v => {
+  const filtered = allMessages.filter(m=>
+    (m.firstName+' '+(m.lastName||'')+' '+m.email+' '+(m.message||'')).toLowerCase().includes(v.toLowerCase())
+  );
+  renderMessages(filtered);
+};
+
+// ─── USERS ───
+function renderUsers(users){
+  const tbody  = document.getElementById('users-tbody');
+  const empty  = document.getElementById('users-empty');
+  const loading= document.getElementById('users-loading');
+  loading.style.display='none';
+  if(!users.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML = users.map(u=>{
+    const pct = Math.round(((u.storageUsed||0)/GB)*100);
+    const userFiles = allFiles.filter(f=>f.uid===u.uid).length;
+    const initials = (u.name||u.email||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="u-av" style="background:${avatarColor(u.name)}">${initials}</div>
+          <div class="td-name">${u.name||'—'}</div>
+        </div>
+      </td>
+      <td class="td-meta">${u.email||'—'}</td>
+      <td>
+        <div style="font-size:13px;margin-bottom:4px;">${fmtB(u.storageUsed||0)} <span style="color:var(--muted);font-size:11px;">/ 1 GB</span></div>
+        <div class="bar-track" style="width:120px;"><div class="bar-fill" style="background:var(--ink);width:${pct}%"></div></div>
+      </td>
+      <td>${userFiles}</td>
+      <td class="td-meta">${fmtDate(u.createdAt)}</td>
+      <td><span class="chip chip-g">Active</span></td>
+    </tr>`;}).join('');
+}
+
+window.searchUsers = v => {
+  renderUsers(allUsers.filter(u=>(u.name+' '+u.email).toLowerCase().includes(v.toLowerCase())));
+};
+
+// ─── FILES ───
+function renderFiles(files){
+  const tbody  = document.getElementById('files-tbody');
+  const empty  = document.getElementById('files-empty');
+  const loading= document.getElementById('files-loading');
+  loading.style.display='none';
+  if(!files.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML = files.map(f=>{
+    const owner = allUsers.find(u=>u.uid===f.uid);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px;">
+        <div style="font-size:18px;">${f.icon||fileEmoji(f.ext)}</div>
+        <div><div class="td-name">${f.name||'—'}</div><div class="td-meta">${f.ext||'—'}</div></div>
+      </div></td>
+      <td class="td-meta">${owner?.name||owner?.email||f.uid?.slice(0,8)+'…'||'—'}</td>
+      <td>${fmtB(f.size||0)}</td>
+      <td><span class="chip ${routeChip(f.storage)}">${routeLabel(f.storage)}</span></td>
+      <td class="td-meta">${timeAgo(f.createdAt)}</td>
+      <td><button class="ic-btn danger" onclick="adminDeleteFile('${f.id}','${f.uid}',${f.size||0},'${f.name}')">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </button></td>
+    </tr>`;}).join('');
+}
+
+window.searchFiles = v => {
+  renderFiles(allFiles.filter(f=>(f.name||'').toLowerCase().includes(v.toLowerCase())));
+};
+
+window.adminDeleteFile = async (fileId, uid, size, name) => {
+  if(!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+  await deleteDoc(doc(db,'files',fileId));
+  // Update user storage
+  const userRef = doc(db,'users',uid);
+  const userSnap = await getDoc(userRef);
+  if(userSnap.exists()){
+    const used = Math.max(0,(userSnap.data().storageUsed||0)-size);
+    await updateDoc(userRef,{storageUsed:used});
+  }
+  allFiles = allFiles.filter(f=>f.id!==fileId);
+  document.getElementById('sb-file-count').textContent=allFiles.length;
+  renderFiles(allFiles);
+  updateOverview();
+  toast('🗑️ File deleted');
+};
+
+// ─── NAVIGATION ───
+window.goSection = (name, btn) => {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+};
+
+// ─── MODAL ───
+window.closeModal = () => document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') window.closeModal(); });
+
+// ─── TOAST ───
+let tt;
+window.toast = msg => {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800);
+};
+</script>
+</body>
+</html>

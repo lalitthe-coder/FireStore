@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Free Cloud</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0f0f;--paper:#fafaf8;--soft:#f3f3ef;--line:#e4e4df;--muted:#888882;--dim:#c2c2bb;--w:#fff;--green:#1a7a4a;--gl:#e8f5ee;--red:#b91c1c;--rl:#fee2e2;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Geist',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+nav{position:fixed;top:0;left:0;right:0;z-index:90;height:56px;background:rgba(250,250,248,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;}
+.logo{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);}
+.logo-mark{width:28px;height:28px;background:var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-links{display:flex;align-items:center;gap:2px;}
+.nav-link{padding:5px 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:all .15s;}
+.nav-link:hover,.nav-link.active{color:var(--ink);background:var(--soft);}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:600;font-family:'Geist',sans-serif;cursor:pointer;border:none;text-decoration:none;transition:all .15s;}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ink);}
+.btn-solid{background:var(--ink);color:#fff;}
+.btn-solid:hover{background:#2c2c2c;}
+
+.page{max-width:760px;margin:0 auto;padding:96px 28px 80px;}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;}
+.h1{font-family:'Instrument Serif',serif;font-size:clamp(34px,5vw,50px);line-height:1.1;margin-bottom:16px;}
+.lead{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:48px;max-width:520px;}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:48px;}
+.info-card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:20px;}
+.info-icon{font-size:22px;margin-bottom:10px;}
+.info-title{font-size:13px;font-weight:700;margin-bottom:6px;}
+.info-text{font-size:13px;color:var(--muted);line-height:1.6;}
+.info-link{color:var(--ink);text-decoration:none;font-weight:600;}
+.info-link:hover{text-decoration:underline;}
+
+/* FORM */
+.form-card{background:var(--w);border:1px solid var(--line);border-radius:20px;padding:36px;}
+.form-title{font-family:'Instrument Serif',serif;font-size:24px;margin-bottom:4px;}
+.form-sub{font-size:13px;color:var(--muted);margin-bottom:28px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-row{margin-bottom:18px;}
+.form-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink);margin-bottom:7px;}
+.form-input{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;font-family:'Geist',sans-serif;outline:none;transition:border-color .15s;background:var(--paper);color:var(--ink);}
+.form-input:focus{border-color:var(--ink);}
+select.form-input{cursor:pointer;}
+textarea.form-input{resize:vertical;min-height:130px;}
+.form-error{font-size:12px;color:var(--red);margin-top:6px;display:none;}
+.form-success{background:var(--gl);border:1px solid rgba(26,122,74,.2);border-radius:10px;padding:14px 18px;font-size:14px;color:var(--green);margin-top:18px;display:none;}
+.form-actions{display:flex;align-items:center;gap:14px;margin-top:4px;}
+.char-count{font-size:12px;color:var(--dim);}
+
+.divider{border:none;border-top:1px solid var(--line);margin:48px 0;}
+
+/* RESPONSE TIME */
+.response-bar{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:20px 24px;display:flex;align-items:center;gap:20px;}
+.rb-icon{font-size:28px;}
+.rb-title{font-size:14px;font-weight:600;margin-bottom:3px;}
+.rb-text{font-size:13px;color:var(--muted);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;pointer-events:none;z-index:300;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+footer{background:var(--soft);border-top:1px solid var(--line);padding:28px 32px;margin-top:0;}
+.footer-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-copy{font-size:12px;color:var(--muted);}
+.footer-links{display:flex;gap:20px;}
+.footer-link{font-size:13px;color:var(--muted);text-decoration:none;transition:color .15s;}
+.footer-link:hover{color:var(--ink);}
+
+@media(max-width:600px){.info-grid,.form-grid{grid-template-columns:1fr;}.nav-links{display:none;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+    Free Cloud
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="about.html" class="nav-link">About</a>
+    <a href="contact.html" class="nav-link active">Contact</a>
+  </div>
+  <a href="index.html" class="btn btn-outline" style="font-size:13px;padding:6px 14px;">← Back to home</a>
+</nav>
+
+<div class="page">
+  <div class="tag">Contact us</div>
+  <h1 class="h1">We'd love to<br>hear from you</h1>
+  <p class="lead">Questions about your storage, problems with uploading, feature requests, or just want to say hello — send us a message and we'll get back to you.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-icon">📧</div>
+      <div class="info-title">Email</div>
+      <div class="info-text"><a class="info-link" href="mailto:lalit@freecloud.app">lalit@freecloud.app</a><br>Replies within 24 hrs</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">📍</div>
+      <div class="info-title">Location</div>
+      <div class="info-text">Solapur, Maharashtra<br>India 🇮🇳</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">⏰</div>
+      <div class="info-title">Hours</div>
+      <div class="info-text">Mon – Sat<br>9 AM – 7 PM IST</div>
+    </div>
+  </div>
+
+  <!-- CONTACT FORM -->
+  <div class="form-card">
+    <div class="form-title">Send a message</div>
+    <div class="form-sub">Your message is saved directly to our database — no email server needed.</div>
+
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">First name *</label>
+        <input class="form-input" id="cf-fname" placeholder="Lalit">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Last name</label>
+        <input class="form-input" id="cf-lname" placeholder="Bhandekar">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Email address *</label>
+      <input class="form-input" id="cf-email" type="email" placeholder="you@example.com">
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Topic</label>
+      <select class="form-input" id="cf-topic">
+        <option value="general">General question</option>
+        <option value="bug">Bug report</option>
+        <option value="storage">Storage issue</option>
+        <option value="upload">Upload problem</option>
+        <option value="sharing">Sharing / links</option>
+        <option value="feature">Feature request</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Message * <span class="char-count" id="char-ct">(0 / 1000)</span></label>
+      <textarea class="form-input" id="cf-msg" placeholder="Describe your question or issue in detail…" maxlength="1000" oninput="updateChar()"></textarea>
+    </div>
+
+    <div class="form-error" id="cf-err">Please fill all required fields.</div>
+
+    <div class="form-actions">
+      <button class="btn btn-solid" id="cf-btn" onclick="sendContact()">Send message</button>
+      <span style="font-size:12px;color:var(--muted);">* required fields</span>
+    </div>
+
+    <div class="form-success" id="cf-ok">
+      ✅ <strong>Message sent!</strong> Thank you, we'll reply to your email within 24 hours.
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="response-bar">
+    <div class="rb-icon">⚡</div>
+    <div>
+      <div class="rb-title">Typical response time: under 24 hours</div>
+      <div class="rb-text">We read every message personally. For urgent storage issues, mention "URGENT" in your message topic and we'll prioritize it.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copy">© <span id="yr"></span> <strong>Lalit Bhandekar</strong> · Free Cloud. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="index.html" class="footer-link">Home</a>
+      <a href="dashboard.html" class="footer-link">Dashboard</a>
+      <a href="about.html" class="footer-link">About</a>
+      <a href="contact.html" class="footer-link">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ════════════════════════════════
+// 🔴 PASTE YOUR FIREBASE CONFIG HERE
+// ════════════════════════════════
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDSGabvva0oS-GMoWDd1kw2-vF0ut0ilqA",
+    authDomain: "free-cloud-d4e14.firebaseapp.com",
+    projectId: "free-cloud-d4e14",
+    storageBucket: "free-cloud-d4e14.firebasestorage.app",
+    messagingSenderId: "584173292385",
+    appId: "1:584173292385:web:b5376eeb740e5781d7d320"
+  };
+
+// ════════════════════════════════
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+window.updateChar = () => {
+  const len = document.getElementById('cf-msg').value.length;
+  document.getElementById('char-ct').textContent = `(${len} / 1000)`;
+};
+
+window.sendContact = async () => {
+  const fname = document.getElementById('cf-fname').value.trim();
+  const lname = document.getElementById('cf-lname').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  const topic = document.getElementById('cf-topic').value;
+  const msg   = document.getElementById('cf-msg').value.trim();
+  const err   = document.getElementById('cf-err');
+  const ok    = document.getElementById('cf-ok');
+  const btn   = document.getElementById('cf-btn');
+
+  err.style.display='none'; ok.style.display='none';
+
+  // Validate
+  if (!fname || !email || !msg) {
+    err.textContent = 'Please fill in your name, email, and message.';
+    err.style.display = 'block'; return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    err.textContent = 'Please enter a valid email address.';
+    err.style.display = 'block'; return;
+  }
+  if (msg.length < 10) {
+    err.textContent = 'Message must be at least 10 characters.';
+    err.style.display = 'block'; return;
+  }
+
+  btn.textContent = 'Sending…'; btn.disabled = true;
+
+  try {
+    // Save to Firestore — collection "messages"
+    await addDoc(collection(db, 'messages'), {
+      firstName: fname,
+      lastName:  lname,
+      email,
+      topic,
+      message:   msg,
+      status:    'unread',
+      createdAt: serverTimestamp()
+    });
+
+    // Success
+    ok.style.display = 'block';
+    document.getElementById('cf-fname').value = '';
+    document.getElementById('cf-lname').value = '';
+    document.getElementById('cf-email').value = '';
+    document.getElementById('cf-msg').value   = '';
+    document.getElementById('cf-topic').value = 'general';
+    window.updateChar();
+    showToast('📧 Message sent to Lalit!');
+  } catch(e) {
+    err.textContent = 'Failed to send message. Please try again or email us directly.';
+    err.style.display = 'block';
+    console.error(e);
+  } finally {
+    btn.textContent = 'Send message'; btn.disabled = false;
+  }
+};
+
+let tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
